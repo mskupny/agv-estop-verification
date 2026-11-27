@@ -1,0 +1,366 @@
+<nta>
+<declaration> // ------------------------------------------------------------------ // emergency_stop_v9: one tick = one controller scan of TICK time units // (1 time unit = 1 ms; TICK = 10 matches the 10 ms cyclic OB on the PLC) // ------------------------------------------------------------------ broadcast chan tick; // scan boundary: controllers read inputs, write outputs broadcast chan estop; // emitted by EStopButton when the button is pressed const int TICK = 10; // scan period [ms] const int T_RESP = 100; // FR-6 verification horizon [ms] clock t; // scan timer clock x; // observer clock, refined controller (Variant B) clock xN; // observer clock, naive controller (Variant A) clock eb; // time since the E-stop button was pressed // ===================== // INPUTS (ENVIRONMENT) // ===================== bool emergency_stop_button = false; // active-low: true = released, false = pressed bool resetButton = false; bool startButton = false; // ========================================== // OUTPUTS, refined controller C (Variant B) // ========================================== bool eStopPermissionOk = false; bool AutoModeAvailable = false; bool HandModeAvailable = false; bool continueRunning = false; // ========================================== // OUTPUTS, naive controller N (Variant A) // ========================================== bool eStopPermissionOkN = false; bool AutoModeAvailableN = false; bool HandModeAvailableN = false; bool continueRunningN = false; </declaration>
+<template>
+<name>Tick</name>
+<location id="tk0" x="40" y="80">
+<name x="30" y="95">Scan</name>
+<label kind="invariant" x="30" y="110">t <= TICK</label>
+</location>
+<init ref="tk0"/>
+<transition id="tk1">
+<source ref="tk0"/>
+<target ref="tk0"/>
+<label kind="guard" x="-20" y="20">t >= TICK</label>
+<label kind="synchronisation" x="-20" y="35">tick!</label>
+<label kind="assignment" x="-20" y="50">t = 0</label>
+<nail x="10" y="50"/>
+<nail x="70" y="50"/>
+</transition>
+</template>
+<template>
+<name>SafetyController</name>
+<location id="id2" x="-374" y="-17">
+<name x="-357" y="-17">NO_PERMISSION</name>
+</location>
+<location id="id3" x="280" y="-195">
+<name x="306" y="-204">PERMISSION_GRANTED</name>
+</location>
+<location id="id4" x="-289" y="314">
+<name x="-299" y="284">RUNNING</name>
+</location>
+<init ref="id2"/>
+<transition id="id5">
+<source ref="id2"/>
+<target ref="id2"/>
+<label kind="guard" x="-417" y="-161">emergency_stop_button && !resetButton</label>
+<label kind="synchronisation" x="-417" y="-144">tick?</label>
+<nail x="-417" y="-119"/>
+<nail x="-357" y="-119"/>
+</transition>
+<transition id="id6">
+<source ref="id2"/>
+<target ref="id3"/>
+<label kind="guard" x="-276" y="-278">emergency_stop_button && resetButton</label>
+<label kind="synchronisation" x="-272" y="-263">tick?</label>
+<label kind="assignment" x="-272" y="-246">eStopPermissionOk = true, AutoModeAvailable = true, HandModeAvailable = true, continueRunning = false</label>
+<nail x="-165" y="-235"/>
+</transition>
+<transition id="id7">
+<source ref="id3"/>
+<target ref="id3"/>
+<label kind="guard" x="238" y="-280">emergency_stop_button && !startButton</label>
+<label kind="synchronisation" x="238" y="-263">tick?</label>
+<label kind="assignment" x="238" y="-246">continueRunning = false</label>
+<nail x="250" y="-225"/>
+<nail x="310" y="-225"/>
+</transition>
+<transition id="id8">
+<source ref="id3"/>
+<target ref="id4"/>
+<label kind="guard" x="116" y="83">emergency_stop_button && startButton</label>
+<label kind="synchronisation" x="119" y="102">tick?</label>
+<label kind="assignment" x="119" y="119">continueRunning = true</label>
+<nail x="142" y="168"/>
+</transition>
+<transition id="id9">
+<source ref="id4"/>
+<target ref="id4"/>
+<label kind="guard" x="-382" y="323">emergency_stop_button</label>
+<label kind="synchronisation" x="-382" y="340">tick?</label>
+<label kind="assignment" x="-382" y="357">continueRunning = true</label>
+<nail x="-319" y="284"/>
+<nail x="-259" y="284"/>
+</transition>
+<transition id="id10">
+<source ref="id4"/>
+<target ref="id2"/>
+<label kind="guard" x="-323" y="170">!emergency_stop_button</label>
+<label kind="synchronisation" x="-178" y="289">tick?</label>
+<label kind="assignment" x="-552" y="59">eStopPermissionOk = false, AutoModeAvailable = false, HandModeAvailable = false, continueRunning = false</label>
+<nail x="-425" y="161"/>
+</transition>
+<transition id="id11">
+<source ref="id3"/>
+<target ref="id2"/>
+<label kind="guard" x="-119" y="-119">!emergency_stop_button</label>
+<label kind="synchronisation" x="-119" y="-102">tick?</label>
+<label kind="assignment" x="-119" y="-85">eStopPermissionOk = false, AutoModeAvailable = false, HandModeAvailable = false, continueRunning = false</label>
+<nail x="-59" y="-50"/>
+</transition>
+<transition id="id12">
+<source ref="id2"/>
+<target ref="id2"/>
+<label kind="guard" x="-616" y="-130">!emergency_stop_button</label>
+<label kind="synchronisation" x="-607" y="-113">tick?</label>
+<label kind="assignment" x="-620" y="-93">eStopPermissionOk = false, AutoModeAvailable = false, HandModeAvailable = false, continueRunning = false</label>
+<nail x="-408" y="-76"/>
+<nail x="-348" y="-76"/>
+</transition>
+</template>
+<template>
+<name>EStopButton</name>
+<location id="id13" x="40" y="80">
+<name x="30" y="50">Pressed</name>
+</location>
+<location id="id14" x="190" y="80">
+<name x="180" y="50">Released</name>
+</location>
+<init ref="id13"/>
+<transition id="id15">
+<source ref="id13"/>
+<target ref="id14"/>
+<label kind="guard" x="55" y="50">eb > TICK</label>
+<label kind="assignment" x="55" y="80">emergency_stop_button = true</label>
+</transition>
+<transition id="id16">
+<source ref="id14"/>
+<target ref="id13"/>
+<label kind="synchronisation" x="55" y="95">estop!</label>
+<label kind="assignment" x="55" y="80">emergency_stop_button = false, eb = 0</label>
+</transition>
+</template>
+<template>
+<name>ResetButton</name>
+<location id="id17" x="40" y="80">
+<name x="30" y="50">NotPressed</name>
+</location>
+<location id="id18" x="190" y="80">
+<name x="180" y="50">Pressed</name>
+</location>
+<init ref="id17"/>
+<transition id="id19">
+<source ref="id17"/>
+<target ref="id18"/>
+<label kind="assignment" x="55" y="80">resetButton = true</label>
+</transition>
+<transition id="id20">
+<source ref="id18"/>
+<target ref="id17"/>
+<label kind="assignment" x="55" y="80">resetButton = false</label>
+</transition>
+</template>
+<template>
+<name>StartButton</name>
+<location id="id21" x="40" y="80">
+<name x="30" y="50">NotPressed</name>
+</location>
+<location id="id22" x="190" y="80">
+<name x="180" y="50">Pressed</name>
+</location>
+<init ref="id21"/>
+<transition id="id23">
+<source ref="id21"/>
+<target ref="id22"/>
+<label kind="assignment" x="55" y="80">startButton = true</label>
+</transition>
+<transition id="id24">
+<source ref="id22"/>
+<target ref="id21"/>
+<label kind="assignment" x="55" y="80">startButton = false</label>
+</transition>
+</template>
+<template>
+<name>NaiveController</name>
+<location id="n0" x="0" y="0">
+<name x="-30" y="-35">NO_PERMISSION</name>
+</location>
+<location id="n1" x="300" y="0">
+<name x="270" y="-35">PERMISSION_GRANTED</name>
+</location>
+<location id="n2" x="600" y="0">
+<name x="570" y="-35">RUNNING</name>
+</location>
+<location id="n3" x="300" y="200">
+<name x="270" y="165">STOPPING</name>
+</location>
+<init ref="n0"/>
+<transition id="nt0">
+<source ref="n0"/>
+<target ref="n0"/>
+<label kind="guard">emergency_stop_button && !resetButton</label>
+<label kind="synchronisation">tick?</label>
+<nail x="-30" y="-60"/>
+<nail x="30" y="-60"/>
+</transition>
+<transition id="nt1">
+<source ref="n0"/>
+<target ref="n0"/>
+<label kind="guard">!emergency_stop_button</label>
+<label kind="synchronisation">tick?</label>
+<label kind="assignment">eStopPermissionOkN = false, AutoModeAvailableN = false, HandModeAvailableN = false, continueRunningN = false</label>
+<nail x="-60" y="-30"/>
+<nail x="-60" y="30"/>
+</transition>
+<transition id="nt2">
+<source ref="n0"/>
+<target ref="n1"/>
+<label kind="guard">emergency_stop_button && resetButton</label>
+<label kind="synchronisation">tick?</label>
+<label kind="assignment">eStopPermissionOkN = true, AutoModeAvailableN = true, HandModeAvailableN = true, continueRunningN = false</label>
+</transition>
+<transition id="nt3">
+<source ref="n1"/>
+<target ref="n1"/>
+<label kind="guard">emergency_stop_button && !startButton</label>
+<label kind="synchronisation">tick?</label>
+<label kind="assignment">continueRunningN = false</label>
+<nail x="270" y="-60"/>
+<nail x="330" y="-60"/>
+</transition>
+<transition id="nt4">
+<source ref="n1"/>
+<target ref="n2"/>
+<label kind="guard">emergency_stop_button && startButton</label>
+<label kind="synchronisation">tick?</label>
+<label kind="assignment">continueRunningN = true</label>
+</transition>
+<transition id="nt5">
+<source ref="n1"/>
+<target ref="n0"/>
+<label kind="guard">!emergency_stop_button</label>
+<label kind="synchronisation">tick?</label>
+<label kind="assignment">eStopPermissionOkN = false, AutoModeAvailableN = false, HandModeAvailableN = false, continueRunningN = false</label>
+<nail x="150" y="60"/>
+</transition>
+<transition id="nt6">
+<source ref="n2"/>
+<target ref="n2"/>
+<label kind="guard">emergency_stop_button</label>
+<label kind="synchronisation">tick?</label>
+<nail x="570" y="-60"/>
+<nail x="630" y="-60"/>
+</transition>
+<transition id="nt7">
+<source ref="n2"/>
+<target ref="n3"/>
+<label kind="guard">!emergency_stop_button</label>
+<label kind="synchronisation">tick?</label>
+<label kind="assignment">eStopPermissionOkN = false, AutoModeAvailableN = false, HandModeAvailableN = false</label>
+</transition>
+<transition id="nt8">
+<source ref="n3"/>
+<target ref="n0"/>
+<label kind="synchronisation">tick?</label>
+<label kind="assignment">continueRunningN = false</label>
+</transition>
+</template>
+<template>
+<name>ObsFixed</name>
+<location id="ObsFixed0" x="0" y="0">
+<name x="-10" y="-30">Idle</name>
+</location>
+<location id="ObsFixed1" x="200" y="0">
+<name x="190" y="-30">Armed</name>
+</location>
+<init ref="ObsFixed0"/>
+<transition id="ObsFixedt0">
+<source ref="ObsFixed0"/>
+<target ref="ObsFixed1"/>
+<label kind="synchronisation" x="60" y="-40">estop?</label>
+<label kind="assignment" x="60" y="-25">x = 0</label>
+<nail x="100" y="-40"/>
+</transition>
+<transition id="ObsFixedt1">
+<source ref="ObsFixed1"/>
+<target ref="ObsFixed0"/>
+<label kind="guard" x="60" y="25">!continueRunning</label>
+<label kind="synchronisation" x="60" y="40">tick?</label>
+<nail x="100" y="40"/>
+</transition>
+<transition id="ObsFixedt2">
+<source ref="ObsFixed1"/>
+<target ref="ObsFixed1"/>
+<label kind="guard" x="230" y="-20">continueRunning</label>
+<label kind="synchronisation" x="230" y="-5">tick?</label>
+<nail x="230" y="-30"/>
+<nail x="230" y="30"/>
+</transition>
+</template>
+<template>
+<name>ObsNaive</name>
+<location id="ObsNaive0" x="0" y="0">
+<name x="-10" y="-30">Idle</name>
+</location>
+<location id="ObsNaive1" x="200" y="0">
+<name x="190" y="-30">Armed</name>
+</location>
+<init ref="ObsNaive0"/>
+<transition id="ObsNaivet0">
+<source ref="ObsNaive0"/>
+<target ref="ObsNaive1"/>
+<label kind="synchronisation" x="60" y="-40">estop?</label>
+<label kind="assignment" x="60" y="-25">xN = 0</label>
+<nail x="100" y="-40"/>
+</transition>
+<transition id="ObsNaivet1">
+<source ref="ObsNaive1"/>
+<target ref="ObsNaive0"/>
+<label kind="guard" x="60" y="25">!continueRunningN</label>
+<label kind="synchronisation" x="60" y="40">tick?</label>
+<nail x="100" y="40"/>
+</transition>
+<transition id="ObsNaivet2">
+<source ref="ObsNaive1"/>
+<target ref="ObsNaive1"/>
+<label kind="guard" x="230" y="-20">continueRunningN</label>
+<label kind="synchronisation" x="230" y="-5">tick?</label>
+<nail x="230" y="-30"/>
+<nail x="230" y="30"/>
+</transition>
+</template>
+<system> C = SafetyController(); // Variant B (refined, REQ-7 by construction) N = NaiveController(); // Variant A (original specification) E = EStopButton(); R = ResetButton(); S = StartButton(); T = Tick(); OF = ObsFixed(); ON = ObsNaive(); system C, N, E, R, S, T, OF, ON; </system>
+<queries>
+<query>
+<formula>A[] not deadlock</formula>
+<comment>no deadlock</comment>
+</query>
+<query>
+<formula>E<> C.RUNNING</formula>
+<comment>Variant B: motion state reachable</comment>
+</query>
+<query>
+<formula>E<> N.RUNNING</formula>
+<comment>Variant A: motion state reachable</comment>
+</query>
+<query>
+<formula>A[] (continueRunning imply eStopPermissionOk)</formula>
+<comment>Variant B: SAFETY-1 (expected PASS)</comment>
+</query>
+<query>
+<formula>A[] (continueRunningN imply eStopPermissionOkN)</formula>
+<comment>Variant A: SAFETY-1 (expected FAIL: permissive window)</comment>
+</query>
+<query>
+<formula>A[] (eStopPermissionOk imply (AutoModeAvailable && HandModeAvailable))</formula>
+<comment>Variant B: REQ-1</comment>
+</query>
+<query>
+<formula>A[] (!eStopPermissionOk imply (!AutoModeAvailable && !HandModeAvailable))</formula>
+<comment>Variant B: REQ-2</comment>
+</query>
+<query>
+<formula>A[] (AutoModeAvailable == HandModeAvailable)</formula>
+<comment>Variant B: modes synchronized</comment>
+</query>
+<query>
+<formula>A[] ((OF.Armed && continueRunning) imply x <= TICK)</formula>
+<comment>Variant B: motion withdrawn within one scan of the press (expected PASS)</comment>
+</query>
+<query>
+<formula>A[] ((ON.Armed && continueRunningN) imply xN <= TICK)</formula>
+<comment>Variant A: within one scan (expected FAIL)</comment>
+</query>
+<query>
+<formula>A[] ((ON.Armed && continueRunningN) imply xN <= 2*TICK)</formula>
+<comment>Variant A: within two scans (expected PASS)</comment>
+</query>
+<query>
+<formula>A[] ((OF.Armed && continueRunning) imply x <= T_RESP)</formula>
+<comment>Variant B: FR-6 horizon (expected PASS)</comment>
+</query>
+<query>
+<formula>A[] ((ON.Armed && continueRunningN) imply xN <= T_RESP)</formula>
+<comment>Variant A: FR-6 horizon (expected PASS)</comment>
+</query>
+</queries>
+</nta>
