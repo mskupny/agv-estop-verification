@@ -1,0 +1,853 @@
+{
+    "projectName": "test_run",
+    "systemComponents": [
+        {
+            "name": "safetyController",
+            "comments": "",
+            "monolithic": {
+                "solver": "kind2",
+                "time": "0.354sec",
+                "diagnosisStatus": "",
+                "diagnosisReport": "",
+                "error": "",
+                "result": "REALIZABLE",
+                "traceInfo": null
+            },
+            "compositional": {
+                "result": "UNCHECKED",
+                "connectedComponents": [
+                    {
+                        "ccName": "cc0",
+                        "result": "UNCHECKED",
+                        "time": "",
+                        "requirements": [
+                            "REQ-1",
+                            "REQ-5",
+                            "REQ-8",
+                            "SAFETY-1",
+                            "REQ-6'",
+                            "REQ-2",
+                            "REQ-7",
+                            "REQ-3",
+                            "REQ-4"
+                        ],
+                        "diagnosisStatus": "",
+                        "diagnosisReport": "",
+                        "error": ""
+                    }
+                ],
+                "error": ""
+            },
+            "requirements": [
+                {
+                    "reqid": "REQ-1",
+                    "parent_reqid": "",
+                    "project": "test_run",
+                    "rationale": "",
+                    "comments": "",
+                    "status": "completed",
+                    "fulltext": " whenever eStopPermissionOk, safetyController shall at the next timepoint satisfy (AutoModeAvailable & HandModeAvailable)",
+                    "semantics": {
+                        "type": "nasa",
+                        "scope": {
+                            "type": "null"
+                        },
+                        "condition": "holding",
+                        "probability": "null",
+                        "timing": "next",
+                        "response": "satisfaction",
+                        "variables": [
+                            "eStopPermissionOk",
+                            "AutoModeAvailable",
+                            "HandModeAvailable"
+                        ],
+                        "qualifier_word": "whenever",
+                        "pre_condition": "(eStopPermissionOk)",
+                        "regular_condition": "(eStopPermissionOk)",
+                        "conditionTextRange": [
+                            0,
+                            26
+                        ],
+                        "component_name": "safetyController",
+                        "componentTextRange": [
+                            28,
+                            43
+                        ],
+                        "timingTextRange": [
+                            51,
+                            71
+                        ],
+                        "post_condition": "(( AutoModeAvailable & HandModeAvailable ))",
+                        "responseTextRange": [
+                            73,
+                            119
+                        ],
+                        "diagramVariables": "CC = <b><i>(eStopPermissionOk)</i></b>, Response = <b><i>(( AutoModeAvailable & HandModeAvailable ))</i></b>.",
+                        "description": "ENFORCED: in the interval defined by the entire execution.\nTRIGGER: every point in the interval where <b><i>(eStopPermissionOk)</i></b> is true.\nREQUIRES: for every trigger, RES must hold at the next time step.",
+                        "diagram": "_media/user-interface/examples/svgDiagrams/null_holding_next_satisfaction.svg",
+                        "scope_mode_pt": "BAD_PT",
+                        "scope_mode_ft": "BAD_FT",
+                        "regular_condition_unexp_pt": "eStopPermissionOk",
+                        "regular_condition_unexp_ft": "eStopPermissionOk",
+                        "regular_condition_unexp_pctl": "eStopPermissionOk",
+                        "regular_condition_SMV_pt": "eStopPermissionOk",
+                        "regular_condition_SMV_ft": "eStopPermissionOk",
+                        "regular_condition_PRISM_pctl": "eStopPermissionOk",
+                        "post_condition_unexp_pt": "(AutoModeAvailable & HandModeAvailable)",
+                        "post_condition_unexp_ft": "(AutoModeAvailable & HandModeAvailable)",
+                        "post_condition_unexp_pctl": "(AutoModeAvailable & HandModeAvailable)",
+                        "post_condition_SMV_pt": "(AutoModeAvailable & HandModeAvailable)",
+                        "post_condition_SMV_ft": "(AutoModeAvailable & HandModeAvailable)",
+                        "post_condition_PRISM_pctl": "(AutoModeAvailable & HandModeAvailable)",
+                        "ft": "(LAST V (eStopPermissionOk -> (LAST | (X (AutoModeAvailable & HandModeAvailable)))))",
+                        "pt": "(H ((Y eStopPermissionOk) -> ((AutoModeAvailable & HandModeAvailable) | (Z FALSE))))",
+                        "pctl": "P>=1[(G (eStopPermissionOk => (P>=1[(LAST | (X (AutoModeAvailable & HandModeAvailable)))])))]",
+                        "ptExpanded": "(H ((Y eStopPermissionOk) -> ((AutoModeAvailable & HandModeAvailable) | (Z FALSE))))",
+                        "CoCoSpecCode": "H((YtoPre(eStopPermissionOk) => ((AutoModeAvailable and HandModeAvailable) or ZtoPre(false))))",
+                        "ftExpanded": "(LAST V (eStopPermissionOk -> (LAST | (X (AutoModeAvailable & HandModeAvailable)))))",
+                        "pctlExpanded": "P>=1[(G (eStopPermissionOk => (P>=1[(false | (X (AutoModeAvailable & HandModeAvailable)))])))]",
+                        "ftInfAUExpanded": "(G (eStopPermissionOk -> (X (AutoModeAvailable & HandModeAvailable))))",
+                        "component": "safetyController"
+                    },
+                    "template": {},
+                    "_id": "0072a0f0-dce1-11f0-998f-f39367714d53",
+                    "_rev": "7-96a628dc3c1870e4f4bcce5545a511b3"
+                },
+                {
+                    "reqid": "REQ-5",
+                    "parent_reqid": "",
+                    "project": "test_run",
+                    "rationale": "",
+                    "comments": "If the emergency stop is no longer active and the start button is not pressed, the AGV shall not enter the running state. The AGV shall enter the running state only when the emergency stop is active and the start button is pressed.",
+                    "status": "completed",
+                    "fulltext": "whenever (!continueRunning & !(eStopPermissionOk & startButton)), safetyController shall at the next timepoint satisfy !continueRunning",
+                    "semantics": {
+                        "type": "nasa",
+                        "scope": {
+                            "type": "null"
+                        },
+                        "condition": "holding",
+                        "probability": "null",
+                        "timing": "next",
+                        "response": "satisfaction",
+                        "variables": [
+                            "continueRunning",
+                            "eStopPermissionOk",
+                            "startButton"
+                        ],
+                        "qualifier_word": "whenever",
+                        "pre_condition": "(( ! continueRunning & ! ( eStopPermissionOk & startButton ) ))",
+                        "regular_condition": "(( ! continueRunning & ! ( eStopPermissionOk & startButton ) ))",
+                        "conditionTextRange": [
+                            0,
+                            64
+                        ],
+                        "component_name": "safetyController",
+                        "componentTextRange": [
+                            66,
+                            81
+                        ],
+                        "timingTextRange": [
+                            89,
+                            109
+                        ],
+                        "post_condition": "(! continueRunning)",
+                        "responseTextRange": [
+                            111,
+                            134
+                        ],
+                        "diagramVariables": "CC = <b><i>(( ! continueRunning & ! ( eStopPermissionOk & startButton ) ))</i></b>, Response = <b><i>(! continueRunning)</i></b>.",
+                        "description": "ENFORCED: in the interval defined by the entire execution.\nTRIGGER: every point in the interval where <b><i>(( ! continueRunning & ! ( eStopPermissionOk & startButton ) ))</i></b> is true.\nREQUIRES: for every trigger, RES must hold at the next time step.",
+                        "diagram": "_media/user-interface/examples/svgDiagrams/null_holding_next_satisfaction.svg",
+                        "scope_mode_pt": "BAD_PT",
+                        "scope_mode_ft": "BAD_FT",
+                        "regular_condition_unexp_pt": "((! continueRunning) & (! (eStopPermissionOk & startButton)))",
+                        "regular_condition_unexp_ft": "((! continueRunning) & (! (eStopPermissionOk & startButton)))",
+                        "regular_condition_unexp_pctl": "((! continueRunning) & (! (eStopPermissionOk & startButton)))",
+                        "regular_condition_SMV_pt": "((! continueRunning) & (! (eStopPermissionOk & startButton)))",
+                        "regular_condition_SMV_ft": "((! continueRunning) & (! (eStopPermissionOk & startButton)))",
+                        "regular_condition_PRISM_pctl": "((! continueRunning) & (! (eStopPermissionOk & startButton)))",
+                        "post_condition_unexp_pt": "(! continueRunning)",
+                        "post_condition_unexp_ft": "(! continueRunning)",
+                        "post_condition_unexp_pctl": "(! continueRunning)",
+                        "post_condition_SMV_pt": "(! continueRunning)",
+                        "post_condition_SMV_ft": "(! continueRunning)",
+                        "post_condition_PRISM_pctl": "(! continueRunning)",
+                        "ft": "(LAST V (((! continueRunning) & (! (eStopPermissionOk & startButton))) -> (LAST | (X (! continueRunning)))))",
+                        "pt": "(H ((Y ((! continueRunning) & (! (eStopPermissionOk & startButton)))) -> ((! continueRunning) | (Z FALSE))))",
+                        "pctl": "P>=1[(G (((! continueRunning) & (! (eStopPermissionOk & startButton))) => (P>=1[(LAST | (X (! continueRunning)))])))]",
+                        "ptExpanded": "(H ((Y ((! continueRunning) & (! (eStopPermissionOk & startButton)))) -> ((! continueRunning) | (Z FALSE))))",
+                        "CoCoSpecCode": "H((YtoPre((not (continueRunning) and not ((eStopPermissionOk and startButton)))) => (not (continueRunning) or ZtoPre(false))))",
+                        "ftExpanded": "(LAST V (((! continueRunning) & (! (eStopPermissionOk & startButton))) -> (LAST | (X (! continueRunning)))))",
+                        "pctlExpanded": "P>=1[(G (((! continueRunning) & (! (eStopPermissionOk & startButton))) => (P>=1[(false | (X (! continueRunning)))])))]",
+                        "ftInfAUExpanded": "(G (((! continueRunning) & (! (eStopPermissionOk & startButton))) -> (X (! continueRunning))))",
+                        "component": "safetyController"
+                    },
+                    "template": {},
+                    "_id": "3789ccb0-dce3-11f0-998f-f39367714d53",
+                    "_rev": "6-cb2baccc897e57004c8884c95218653b"
+                },
+                {
+                    "reqid": "REQ-6",
+                    "parent_reqid": "",
+                    "project": "test_run",
+                    "rationale": "",
+                    "comments": "",
+                    "status": "completed",
+                    "fulltext": " whenever (eStopPermissionOk & startButton), safetyController shall at the next timepoint satisfy continueRunning",
+                    "semantics": {
+                        "type": "nasa",
+                        "scope": {
+                            "type": "null"
+                        },
+                        "condition": "holding",
+                        "probability": "null",
+                        "timing": "next",
+                        "response": "satisfaction",
+                        "variables": [
+                            "eStopPermissionOk",
+                            "startButton",
+                            "continueRunning"
+                        ],
+                        "qualifier_word": "whenever",
+                        "pre_condition": "(( eStopPermissionOk & startButton ))",
+                        "regular_condition": "(( eStopPermissionOk & startButton ))",
+                        "conditionTextRange": [
+                            0,
+                            42
+                        ],
+                        "component_name": "safetyController",
+                        "componentTextRange": [
+                            44,
+                            59
+                        ],
+                        "timingTextRange": [
+                            67,
+                            87
+                        ],
+                        "post_condition": "(continueRunning)",
+                        "responseTextRange": [
+                            89,
+                            111
+                        ],
+                        "diagramVariables": "CC = <b><i>(( eStopPermissionOk & startButton ))</i></b>, Response = <b><i>(continueRunning)</i></b>.",
+                        "description": "ENFORCED: in the interval defined by the entire execution.\nTRIGGER: every point in the interval where <b><i>(( eStopPermissionOk & startButton ))</i></b> is true.\nREQUIRES: for every trigger, RES must hold at the next time step.",
+                        "diagram": "_media/user-interface/examples/svgDiagrams/null_holding_next_satisfaction.svg",
+                        "scope_mode_pt": "BAD_PT",
+                        "scope_mode_ft": "BAD_FT",
+                        "regular_condition_unexp_pt": "(eStopPermissionOk & startButton)",
+                        "regular_condition_unexp_ft": "(eStopPermissionOk & startButton)",
+                        "regular_condition_unexp_pctl": "(eStopPermissionOk & startButton)",
+                        "regular_condition_SMV_pt": "(eStopPermissionOk & startButton)",
+                        "regular_condition_SMV_ft": "(eStopPermissionOk & startButton)",
+                        "regular_condition_PRISM_pctl": "(eStopPermissionOk & startButton)",
+                        "post_condition_unexp_pt": "continueRunning",
+                        "post_condition_unexp_ft": "continueRunning",
+                        "post_condition_unexp_pctl": "continueRunning",
+                        "post_condition_SMV_pt": "continueRunning",
+                        "post_condition_SMV_ft": "continueRunning",
+                        "post_condition_PRISM_pctl": "continueRunning",
+                        "ft": "(LAST V ((eStopPermissionOk & startButton) -> (LAST | (X continueRunning))))",
+                        "pt": "(H ((Y (eStopPermissionOk & startButton)) -> (continueRunning | (Z FALSE))))",
+                        "pctl": "P>=1[(G ((eStopPermissionOk & startButton) => (P>=1[(LAST | (X continueRunning))])))]",
+                        "ptExpanded": "(H ((Y (eStopPermissionOk & startButton)) -> (continueRunning | (Z FALSE))))",
+                        "CoCoSpecCode": "H((YtoPre((eStopPermissionOk and startButton)) => (continueRunning or ZtoPre(false))))",
+                        "ftExpanded": "(LAST V ((eStopPermissionOk & startButton) -> (LAST | (X continueRunning))))",
+                        "pctlExpanded": "P>=1[(G ((eStopPermissionOk & startButton) => (P>=1[(false | (X continueRunning))])))]",
+                        "ftInfAUExpanded": "(G ((eStopPermissionOk & startButton) -> (X continueRunning)))",
+                        "component": "safetyController"
+                    },
+                    "template": {},
+                    "_id": "6be208b0-df18-11f0-bc92-6fd291141713",
+                    "_rev": "4-c570a2e5803925c59f2483a16c1223e3"
+                },
+                {
+                    "reqid": "REQ-8",
+                    "parent_reqid": "",
+                    "project": "test_run",
+                    "rationale": "",
+                    "comments": "",
+                    "status": "completed",
+                    "fulltext": "whenever !eStopPermissionOk, safetyController shall at the next timepoint satisfy !continueRunning",
+                    "semantics": {
+                        "type": "nasa",
+                        "scope": {
+                            "type": "null"
+                        },
+                        "condition": "holding",
+                        "probability": "null",
+                        "timing": "next",
+                        "response": "satisfaction",
+                        "variables": [
+                            "eStopPermissionOk",
+                            "continueRunning"
+                        ],
+                        "qualifier_word": "whenever",
+                        "pre_condition": "(! eStopPermissionOk)",
+                        "regular_condition": "(! eStopPermissionOk)",
+                        "conditionTextRange": [
+                            0,
+                            27
+                        ],
+                        "component_name": "safetyController",
+                        "componentTextRange": [
+                            29,
+                            44
+                        ],
+                        "timingTextRange": [
+                            52,
+                            72
+                        ],
+                        "post_condition": "(! continueRunning)",
+                        "responseTextRange": [
+                            74,
+                            97
+                        ],
+                        "diagramVariables": "CC = <b><i>(! eStopPermissionOk)</i></b>, Response = <b><i>(! continueRunning)</i></b>.",
+                        "description": "ENFORCED: in the interval defined by the entire execution.\nTRIGGER: every point in the interval where <b><i>(! eStopPermissionOk)</i></b> is true.\nREQUIRES: for every trigger, RES must hold at the next time step.",
+                        "diagram": "_media/user-interface/examples/svgDiagrams/null_holding_next_satisfaction.svg",
+                        "scope_mode_pt": "BAD_PT",
+                        "scope_mode_ft": "BAD_FT",
+                        "regular_condition_unexp_pt": "(! eStopPermissionOk)",
+                        "regular_condition_unexp_ft": "(! eStopPermissionOk)",
+                        "regular_condition_unexp_pctl": "(! eStopPermissionOk)",
+                        "regular_condition_SMV_pt": "(! eStopPermissionOk)",
+                        "regular_condition_SMV_ft": "(! eStopPermissionOk)",
+                        "regular_condition_PRISM_pctl": "(! eStopPermissionOk)",
+                        "post_condition_unexp_pt": "(! continueRunning)",
+                        "post_condition_unexp_ft": "(! continueRunning)",
+                        "post_condition_unexp_pctl": "(! continueRunning)",
+                        "post_condition_SMV_pt": "(! continueRunning)",
+                        "post_condition_SMV_ft": "(! continueRunning)",
+                        "post_condition_PRISM_pctl": "(! continueRunning)",
+                        "ft": "(LAST V ((! eStopPermissionOk) -> (LAST | (X (! continueRunning)))))",
+                        "pt": "(H ((Y (! eStopPermissionOk)) -> ((! continueRunning) | (Z FALSE))))",
+                        "pctl": "P>=1[(G ((! eStopPermissionOk) => (P>=1[(LAST | (X (! continueRunning)))])))]",
+                        "ptExpanded": "(H ((Y (! eStopPermissionOk)) -> ((! continueRunning) | (Z FALSE))))",
+                        "CoCoSpecCode": "H((YtoPre(not (eStopPermissionOk)) => (not (continueRunning) or ZtoPre(false))))",
+                        "ftExpanded": "(LAST V ((! eStopPermissionOk) -> (LAST | (X (! continueRunning)))))",
+                        "pctlExpanded": "P>=1[(G ((! eStopPermissionOk) => (P>=1[(false | (X (! continueRunning)))])))]",
+                        "ftInfAUExpanded": "(G ((! eStopPermissionOk) -> (X (! continueRunning))))",
+                        "component": "safetyController"
+                    },
+                    "template": {},
+                    "_id": "9d790dc0-df1c-11f0-bc92-6fd291141713",
+                    "_rev": "2-fdc95ebda2c9f2f3ba6f9eb8b019c910"
+                },
+                {
+                    "reqid": "SAFETY-1",
+                    "parent_reqid": "",
+                    "project": "test_run",
+                    "rationale": "",
+                    "comments": "",
+                    "status": "completed",
+                    "fulltext": " safetyController shall always satisfy (continueRunning => eStopPermissionOk)",
+                    "semantics": {
+                        "type": "nasa",
+                        "scope": {
+                            "type": "null"
+                        },
+                        "condition": "null",
+                        "probability": "null",
+                        "timing": "always",
+                        "response": "satisfaction",
+                        "variables": [
+                            "continueRunning",
+                            "eStopPermissionOk"
+                        ],
+                        "component_name": "safetyController",
+                        "componentTextRange": [
+                            0,
+                            15
+                        ],
+                        "timingTextRange": [
+                            23,
+                            28
+                        ],
+                        "post_condition": "(( continueRunning => eStopPermissionOk ))",
+                        "responseTextRange": [
+                            30,
+                            75
+                        ],
+                        "diagramVariables": "Response = <b><i>(( continueRunning => eStopPermissionOk ))</i></b>.",
+                        "description": "ENFORCED: in the interval defined by the entire execution.\nTRIGGER: first point in the interval.\nREQUIRES: for every trigger, RES must hold at all time points between (and including) the trigger and the end of the interval.",
+                        "diagram": "_media/user-interface/examples/svgDiagrams/null_null_always_satisfaction.svg",
+                        "scope_mode_pt": "BAD_PT",
+                        "scope_mode_ft": "BAD_FT",
+                        "post_condition_unexp_pt": "(continueRunning -> eStopPermissionOk)",
+                        "post_condition_unexp_ft": "(continueRunning -> eStopPermissionOk)",
+                        "post_condition_unexp_pctl": "(continueRunning -> eStopPermissionOk)",
+                        "post_condition_SMV_pt": "(continueRunning -> eStopPermissionOk)",
+                        "post_condition_SMV_ft": "(continueRunning -> eStopPermissionOk)",
+                        "post_condition_PRISM_pctl": "(continueRunning -> eStopPermissionOk)",
+                        "ft": "(LAST V (continueRunning -> eStopPermissionOk))",
+                        "pt": "(H (continueRunning -> eStopPermissionOk))",
+                        "pctl": "(P>=1[(G (continueRunning -> eStopPermissionOk))])",
+                        "ptExpanded": "(H (continueRunning -> eStopPermissionOk))",
+                        "CoCoSpecCode": "H((continueRunning => eStopPermissionOk))",
+                        "ftExpanded": "(LAST V (continueRunning -> eStopPermissionOk))",
+                        "pctlExpanded": "(P>=1[(G (continueRunning -> eStopPermissionOk))])",
+                        "ftInfAUExpanded": "(G (continueRunning -> eStopPermissionOk))",
+                        "component": "safetyController"
+                    },
+                    "template": {},
+                    "_id": "a11bfbb0-e905-11f1-b47d-f10b0667203e",
+                    "_rev": "1-ef11aa994f77800efe93b9506a7e9c34"
+                },
+                {
+                    "reqid": "REQ-6'",
+                    "parent_reqid": "",
+                    "project": "test_run",
+                    "rationale": "",
+                    "comments": "",
+                    "status": "completed",
+                    "fulltext": "whenever (emergency_stop_button & eStopPermissionOk & startButton), safetyController shall at the next timepoint satisfy continueRunning",
+                    "semantics": {
+                        "type": "nasa",
+                        "scope": {
+                            "type": "null"
+                        },
+                        "condition": "holding",
+                        "probability": "null",
+                        "timing": "next",
+                        "response": "satisfaction",
+                        "variables": [
+                            "emergency_stop_button",
+                            "eStopPermissionOk",
+                            "startButton",
+                            "continueRunning"
+                        ],
+                        "qualifier_word": "whenever",
+                        "pre_condition": "(( emergency_stop_button & eStopPermissionOk & startButton ))",
+                        "regular_condition": "(( emergency_stop_button & eStopPermissionOk & startButton ))",
+                        "conditionTextRange": [
+                            0,
+                            66
+                        ],
+                        "component_name": "safetyController",
+                        "componentTextRange": [
+                            68,
+                            83
+                        ],
+                        "timingTextRange": [
+                            91,
+                            111
+                        ],
+                        "post_condition": "(continueRunning)",
+                        "responseTextRange": [
+                            113,
+                            135
+                        ],
+                        "diagramVariables": "CC = <b><i>(( emergency_stop_button & eStopPermissionOk & startButton ))</i></b>, Response = <b><i>(continueRunning)</i></b>.",
+                        "description": "ENFORCED: in the interval defined by the entire execution.\nTRIGGER: every point in the interval where <b><i>(( emergency_stop_button & eStopPermissionOk & startButton ))</i></b> is true.\nREQUIRES: for every trigger, RES must hold at the next time step.",
+                        "diagram": "_media/user-interface/examples/svgDiagrams/null_holding_next_satisfaction.svg",
+                        "scope_mode_pt": "BAD_PT",
+                        "scope_mode_ft": "BAD_FT",
+                        "regular_condition_unexp_pt": "((emergency_stop_button & eStopPermissionOk) & startButton)",
+                        "regular_condition_unexp_ft": "((emergency_stop_button & eStopPermissionOk) & startButton)",
+                        "regular_condition_unexp_pctl": "((emergency_stop_button & eStopPermissionOk) & startButton)",
+                        "regular_condition_SMV_pt": "((emergency_stop_button & eStopPermissionOk) & startButton)",
+                        "regular_condition_SMV_ft": "((emergency_stop_button & eStopPermissionOk) & startButton)",
+                        "regular_condition_PRISM_pctl": "((emergency_stop_button & eStopPermissionOk) & startButton)",
+                        "post_condition_unexp_pt": "continueRunning",
+                        "post_condition_unexp_ft": "continueRunning",
+                        "post_condition_unexp_pctl": "continueRunning",
+                        "post_condition_SMV_pt": "continueRunning",
+                        "post_condition_SMV_ft": "continueRunning",
+                        "post_condition_PRISM_pctl": "continueRunning",
+                        "ft": "(LAST V (((emergency_stop_button & eStopPermissionOk) & startButton) -> (LAST | (X continueRunning))))",
+                        "pt": "(H ((Y ((emergency_stop_button & eStopPermissionOk) & startButton)) -> (continueRunning | (Z FALSE))))",
+                        "pctl": "P>=1[(G (((emergency_stop_button & eStopPermissionOk) & startButton) => (P>=1[(LAST | (X continueRunning))])))]",
+                        "ptExpanded": "(H ((Y ((emergency_stop_button & eStopPermissionOk) & startButton)) -> (continueRunning | (Z FALSE))))",
+                        "CoCoSpecCode": "H((YtoPre(((emergency_stop_button and eStopPermissionOk) and startButton)) => (continueRunning or ZtoPre(false))))",
+                        "ftExpanded": "(LAST V (((emergency_stop_button & eStopPermissionOk) & startButton) -> (LAST | (X continueRunning))))",
+                        "pctlExpanded": "P>=1[(G (((emergency_stop_button & eStopPermissionOk) & startButton) => (P>=1[(false | (X continueRunning))])))]",
+                        "ftInfAUExpanded": "(G (((emergency_stop_button & eStopPermissionOk) & startButton) -> (X continueRunning)))",
+                        "component": "safetyController"
+                    },
+                    "template": {},
+                    "_id": "aea56820-e905-11f1-b47d-f10b0667203e",
+                    "_rev": "1-12ef52f9ae7190785ff59dd393a8db7f"
+                },
+                {
+                    "reqid": "REQ-2",
+                    "parent_reqid": "",
+                    "project": "test_run",
+                    "rationale": "",
+                    "comments": "",
+                    "status": "completed",
+                    "fulltext": "whenever !eStopPermissionOk, safetyController shall at the next timepoint satisfy (!AutoModeAvailable & !HandModeAvailable)",
+                    "semantics": {
+                        "type": "nasa",
+                        "scope": {
+                            "type": "null"
+                        },
+                        "condition": "holding",
+                        "probability": "null",
+                        "timing": "next",
+                        "response": "satisfaction",
+                        "variables": [
+                            "eStopPermissionOk",
+                            "AutoModeAvailable",
+                            "HandModeAvailable"
+                        ],
+                        "qualifier_word": "whenever",
+                        "pre_condition": "(! eStopPermissionOk)",
+                        "regular_condition": "(! eStopPermissionOk)",
+                        "conditionTextRange": [
+                            0,
+                            27
+                        ],
+                        "component_name": "safetyController",
+                        "componentTextRange": [
+                            29,
+                            44
+                        ],
+                        "timingTextRange": [
+                            52,
+                            72
+                        ],
+                        "post_condition": "(( ! AutoModeAvailable & ! HandModeAvailable ))",
+                        "responseTextRange": [
+                            74,
+                            122
+                        ],
+                        "diagramVariables": "CC = <b><i>(! eStopPermissionOk)</i></b>, Response = <b><i>(( ! AutoModeAvailable & ! HandModeAvailable ))</i></b>.",
+                        "description": "ENFORCED: in the interval defined by the entire execution.\nTRIGGER: every point in the interval where <b><i>(! eStopPermissionOk)</i></b> is true.\nREQUIRES: for every trigger, RES must hold at the next time step.",
+                        "diagram": "_media/user-interface/examples/svgDiagrams/null_holding_next_satisfaction.svg",
+                        "scope_mode_pt": "BAD_PT",
+                        "scope_mode_ft": "BAD_FT",
+                        "regular_condition_unexp_pt": "(! eStopPermissionOk)",
+                        "regular_condition_unexp_ft": "(! eStopPermissionOk)",
+                        "regular_condition_unexp_pctl": "(! eStopPermissionOk)",
+                        "regular_condition_SMV_pt": "(! eStopPermissionOk)",
+                        "regular_condition_SMV_ft": "(! eStopPermissionOk)",
+                        "regular_condition_PRISM_pctl": "(! eStopPermissionOk)",
+                        "post_condition_unexp_pt": "((! AutoModeAvailable) & (! HandModeAvailable))",
+                        "post_condition_unexp_ft": "((! AutoModeAvailable) & (! HandModeAvailable))",
+                        "post_condition_unexp_pctl": "((! AutoModeAvailable) & (! HandModeAvailable))",
+                        "post_condition_SMV_pt": "((! AutoModeAvailable) & (! HandModeAvailable))",
+                        "post_condition_SMV_ft": "((! AutoModeAvailable) & (! HandModeAvailable))",
+                        "post_condition_PRISM_pctl": "((! AutoModeAvailable) & (! HandModeAvailable))",
+                        "ft": "(LAST V ((! eStopPermissionOk) -> (LAST | (X ((! AutoModeAvailable) & (! HandModeAvailable))))))",
+                        "pt": "(H ((Y (! eStopPermissionOk)) -> (((! AutoModeAvailable) & (! HandModeAvailable)) | (Z FALSE))))",
+                        "pctl": "P>=1[(G ((! eStopPermissionOk) => (P>=1[(LAST | (X ((! AutoModeAvailable) & (! HandModeAvailable))))])))]",
+                        "ptExpanded": "(H ((Y (! eStopPermissionOk)) -> (((! AutoModeAvailable) & (! HandModeAvailable)) | (Z FALSE))))",
+                        "CoCoSpecCode": "H((YtoPre(not (eStopPermissionOk)) => ((not (AutoModeAvailable) and not (HandModeAvailable)) or ZtoPre(false))))",
+                        "ftExpanded": "(LAST V ((! eStopPermissionOk) -> (LAST | (X ((! AutoModeAvailable) & (! HandModeAvailable))))))",
+                        "pctlExpanded": "P>=1[(G ((! eStopPermissionOk) => (P>=1[(false | (X ((! AutoModeAvailable) & (! HandModeAvailable))))])))]",
+                        "ftInfAUExpanded": "(G ((! eStopPermissionOk) -> (X ((! AutoModeAvailable) & (! HandModeAvailable)))))",
+                        "component": "safetyController"
+                    },
+                    "template": {},
+                    "_id": "b6c69ce0-dce0-11f0-998f-f39367714d53",
+                    "_rev": "8-9ee3898dc07e7d111f49a1eb5300dc21"
+                },
+                {
+                    "reqid": "REQ-7",
+                    "parent_reqid": "",
+                    "project": "test_run",
+                    "rationale": "",
+                    "comments": "",
+                    "status": "completed",
+                    "fulltext": " whenever !emergency_stop_button, safetyController shall at the next timepoint satisfy !continueRunning",
+                    "semantics": {
+                        "type": "nasa",
+                        "scope": {
+                            "type": "null"
+                        },
+                        "condition": "holding",
+                        "probability": "null",
+                        "timing": "next",
+                        "response": "satisfaction",
+                        "variables": [
+                            "emergency_stop_button",
+                            "continueRunning"
+                        ],
+                        "qualifier_word": "whenever",
+                        "pre_condition": "(! emergency_stop_button)",
+                        "regular_condition": "(! emergency_stop_button)",
+                        "conditionTextRange": [
+                            0,
+                            31
+                        ],
+                        "component_name": "safetyController",
+                        "componentTextRange": [
+                            33,
+                            48
+                        ],
+                        "timingTextRange": [
+                            56,
+                            76
+                        ],
+                        "post_condition": "(! continueRunning)",
+                        "responseTextRange": [
+                            78,
+                            101
+                        ],
+                        "diagramVariables": "CC = <b><i>(! emergency_stop_button)</i></b>, Response = <b><i>(! continueRunning)</i></b>.",
+                        "description": "ENFORCED: in the interval defined by the entire execution.\nTRIGGER: every point in the interval where <b><i>(! emergency_stop_button)</i></b> is true.\nREQUIRES: for every trigger, RES must hold at the next time step.",
+                        "diagram": "_media/user-interface/examples/svgDiagrams/null_holding_next_satisfaction.svg",
+                        "scope_mode_pt": "BAD_PT",
+                        "scope_mode_ft": "BAD_FT",
+                        "regular_condition_unexp_pt": "(! emergency_stop_button)",
+                        "regular_condition_unexp_ft": "(! emergency_stop_button)",
+                        "regular_condition_unexp_pctl": "(! emergency_stop_button)",
+                        "regular_condition_SMV_pt": "(! emergency_stop_button)",
+                        "regular_condition_SMV_ft": "(! emergency_stop_button)",
+                        "regular_condition_PRISM_pctl": "(! emergency_stop_button)",
+                        "post_condition_unexp_pt": "(! continueRunning)",
+                        "post_condition_unexp_ft": "(! continueRunning)",
+                        "post_condition_unexp_pctl": "(! continueRunning)",
+                        "post_condition_SMV_pt": "(! continueRunning)",
+                        "post_condition_SMV_ft": "(! continueRunning)",
+                        "post_condition_PRISM_pctl": "(! continueRunning)",
+                        "ft": "(LAST V ((! emergency_stop_button) -> (LAST | (X (! continueRunning)))))",
+                        "pt": "(H ((Y (! emergency_stop_button)) -> ((! continueRunning) | (Z FALSE))))",
+                        "pctl": "P>=1[(G ((! emergency_stop_button) => (P>=1[(LAST | (X (! continueRunning)))])))]",
+                        "ptExpanded": "(H ((Y (! emergency_stop_button)) -> ((! continueRunning) | (Z FALSE))))",
+                        "CoCoSpecCode": "H((YtoPre(not (emergency_stop_button)) => (not (continueRunning) or ZtoPre(false))))",
+                        "ftExpanded": "(LAST V ((! emergency_stop_button) -> (LAST | (X (! continueRunning)))))",
+                        "pctlExpanded": "P>=1[(G ((! emergency_stop_button) => (P>=1[(false | (X (! continueRunning)))])))]",
+                        "ftInfAUExpanded": "(G ((! emergency_stop_button) -> (X (! continueRunning))))",
+                        "component": "safetyController"
+                    },
+                    "template": {},
+                    "_id": "bebb4bd0-e905-11f1-b47d-f10b0667203e",
+                    "_rev": "1-8c577ec7ec1f3d5d09251554f97161dd"
+                },
+                {
+                    "reqid": "REQ-7imm",
+                    "parent_reqid": "",
+                    "project": "test_run",
+                    "rationale": "",
+                    "comments": "",
+                    "status": "completed",
+                    "fulltext": "whenever !emergency_stop_button, safetyController shall immediately satisfy !continueRunning",
+                    "semantics": {
+                        "type": "nasa",
+                        "scope": {
+                            "type": "null"
+                        },
+                        "condition": "holding",
+                        "probability": "null",
+                        "timing": "immediately",
+                        "response": "satisfaction",
+                        "variables": [
+                            "emergency_stop_button",
+                            "continueRunning"
+                        ],
+                        "qualifier_word": "whenever",
+                        "pre_condition": "(! emergency_stop_button)",
+                        "regular_condition": "(! emergency_stop_button)",
+                        "conditionTextRange": [
+                            0,
+                            31
+                        ],
+                        "component_name": "safetyController",
+                        "componentTextRange": [
+                            33,
+                            48
+                        ],
+                        "timingTextRange": [
+                            56,
+                            66
+                        ],
+                        "post_condition": "(! continueRunning)",
+                        "responseTextRange": [
+                            68,
+                            91
+                        ],
+                        "diagramVariables": "CC = <b><i>(! emergency_stop_button)</i></b>, Response = <b><i>(! continueRunning)</i></b>.",
+                        "description": "ENFORCED: in the interval defined by the entire execution.\nTRIGGER: every point in the interval where <b><i>(! emergency_stop_button)</i></b> is true.\nREQUIRES: for every trigger, if trigger holds then RES also holds at the same time point.",
+                        "diagram": "_media/user-interface/examples/svgDiagrams/null_holding_immediately_satisfaction.svg",
+                        "scope_mode_pt": "BAD_PT",
+                        "scope_mode_ft": "BAD_FT",
+                        "regular_condition_unexp_pt": "(! emergency_stop_button)",
+                        "regular_condition_unexp_ft": "(! emergency_stop_button)",
+                        "regular_condition_unexp_pctl": "(! emergency_stop_button)",
+                        "regular_condition_SMV_pt": "(! emergency_stop_button)",
+                        "regular_condition_SMV_ft": "(! emergency_stop_button)",
+                        "regular_condition_PRISM_pctl": "(! emergency_stop_button)",
+                        "post_condition_unexp_pt": "(! continueRunning)",
+                        "post_condition_unexp_ft": "(! continueRunning)",
+                        "post_condition_unexp_pctl": "(! continueRunning)",
+                        "post_condition_SMV_pt": "(! continueRunning)",
+                        "post_condition_SMV_ft": "(! continueRunning)",
+                        "post_condition_PRISM_pctl": "(! continueRunning)",
+                        "ft": "(LAST V ((! emergency_stop_button) -> (! continueRunning)))",
+                        "pt": "(H ((! emergency_stop_button) -> (! continueRunning)))",
+                        "pctl": "P>=1[(G ((! emergency_stop_button) => (P>=1[(! continueRunning)])))]",
+                        "ptExpanded": "(H ((! emergency_stop_button) -> (! continueRunning)))",
+                        "CoCoSpecCode": "H((not (emergency_stop_button) => not (continueRunning)))",
+                        "ftExpanded": "(LAST V ((! emergency_stop_button) -> (! continueRunning)))",
+                        "pctlExpanded": "P>=1[(G ((! emergency_stop_button) => (P>=1[(! continueRunning)])))]",
+                        "ftInfAUExpanded": "(G ((! emergency_stop_button) -> (! continueRunning)))",
+                        "component": "safetyController"
+                    },
+                    "template": {},
+                    "_id": "cf93bc30-e905-11f1-b47d-f10b0667203e",
+                    "_rev": "1-bf16860c3ccb84dc7861f894794f6f3b"
+                },
+                {
+                    "reqid": "REQ-3",
+                    "parent_reqid": "",
+                    "project": "test_run",
+                    "rationale": "",
+                    "comments": "The emergency stop signal (eStopPermissionOk) shall be active if and only if the reset button is pressed. ",
+                    "status": "completed",
+                    "fulltext": " whenever (emergency_stop_button & resetButton), safetyController shall at the next timepoint satisfy eStopPermissionOk",
+                    "semantics": {
+                        "type": "nasa",
+                        "scope": {
+                            "type": "null"
+                        },
+                        "condition": "holding",
+                        "probability": "null",
+                        "timing": "next",
+                        "response": "satisfaction",
+                        "variables": [
+                            "emergency_stop_button",
+                            "resetButton",
+                            "eStopPermissionOk"
+                        ],
+                        "qualifier_word": "whenever",
+                        "pre_condition": "(( emergency_stop_button & resetButton ))",
+                        "regular_condition": "(( emergency_stop_button & resetButton ))",
+                        "conditionTextRange": [
+                            0,
+                            46
+                        ],
+                        "component_name": "safetyController",
+                        "componentTextRange": [
+                            48,
+                            63
+                        ],
+                        "timingTextRange": [
+                            71,
+                            91
+                        ],
+                        "post_condition": "(eStopPermissionOk)",
+                        "responseTextRange": [
+                            93,
+                            117
+                        ],
+                        "diagramVariables": "CC = <b><i>(( emergency_stop_button & resetButton ))</i></b>, Response = <b><i>(eStopPermissionOk)</i></b>.",
+                        "description": "ENFORCED: in the interval defined by the entire execution.\nTRIGGER: every point in the interval where <b><i>(( emergency_stop_button & resetButton ))</i></b> is true.\nREQUIRES: for every trigger, RES must hold at the next time step.",
+                        "diagram": "_media/user-interface/examples/svgDiagrams/null_holding_next_satisfaction.svg",
+                        "scope_mode_pt": "BAD_PT",
+                        "scope_mode_ft": "BAD_FT",
+                        "regular_condition_unexp_pt": "(emergency_stop_button & resetButton)",
+                        "regular_condition_unexp_ft": "(emergency_stop_button & resetButton)",
+                        "regular_condition_unexp_pctl": "(emergency_stop_button & resetButton)",
+                        "regular_condition_SMV_pt": "(emergency_stop_button & resetButton)",
+                        "regular_condition_SMV_ft": "(emergency_stop_button & resetButton)",
+                        "regular_condition_PRISM_pctl": "(emergency_stop_button & resetButton)",
+                        "post_condition_unexp_pt": "eStopPermissionOk",
+                        "post_condition_unexp_ft": "eStopPermissionOk",
+                        "post_condition_unexp_pctl": "eStopPermissionOk",
+                        "post_condition_SMV_pt": "eStopPermissionOk",
+                        "post_condition_SMV_ft": "eStopPermissionOk",
+                        "post_condition_PRISM_pctl": "eStopPermissionOk",
+                        "ft": "(LAST V ((emergency_stop_button & resetButton) -> (LAST | (X eStopPermissionOk))))",
+                        "pt": "(H ((Y (emergency_stop_button & resetButton)) -> (eStopPermissionOk | (Z FALSE))))",
+                        "pctl": "P>=1[(G ((emergency_stop_button & resetButton) => (P>=1[(LAST | (X eStopPermissionOk))])))]",
+                        "ptExpanded": "(H ((Y (emergency_stop_button & resetButton)) -> (eStopPermissionOk | (Z FALSE))))",
+                        "CoCoSpecCode": "H((YtoPre((emergency_stop_button and resetButton)) => (eStopPermissionOk or ZtoPre(false))))",
+                        "ftExpanded": "(LAST V ((emergency_stop_button & resetButton) -> (LAST | (X eStopPermissionOk))))",
+                        "pctlExpanded": "P>=1[(G ((emergency_stop_button & resetButton) => (P>=1[(false | (X eStopPermissionOk))])))]",
+                        "ftInfAUExpanded": "(G ((emergency_stop_button & resetButton) -> (X eStopPermissionOk)))",
+                        "component": "safetyController"
+                    },
+                    "template": {},
+                    "_id": "f3252ae0-dcc6-11f0-953b-4b01ca35ef2e",
+                    "_rev": "19-6db09543631a1caac51c88e895cac930"
+                },
+                {
+                    "reqid": "REQ-4",
+                    "parent_reqid": "",
+                    "project": "test_run",
+                    "rationale": "",
+                    "comments": "",
+                    "status": "completed",
+                    "fulltext": "whenever !emergency_stop_button, safetyController shall at the next timepoint satisfy !eStopPermissionOk",
+                    "semantics": {
+                        "type": "nasa",
+                        "scope": {
+                            "type": "null"
+                        },
+                        "condition": "holding",
+                        "probability": "null",
+                        "timing": "next",
+                        "response": "satisfaction",
+                        "variables": [
+                            "emergency_stop_button",
+                            "eStopPermissionOk"
+                        ],
+                        "qualifier_word": "whenever",
+                        "pre_condition": "(! emergency_stop_button)",
+                        "regular_condition": "(! emergency_stop_button)",
+                        "conditionTextRange": [
+                            0,
+                            31
+                        ],
+                        "component_name": "safetyController",
+                        "componentTextRange": [
+                            33,
+                            48
+                        ],
+                        "timingTextRange": [
+                            56,
+                            76
+                        ],
+                        "post_condition": "(! eStopPermissionOk)",
+                        "responseTextRange": [
+                            78,
+                            103
+                        ],
+                        "diagramVariables": "CC = <b><i>(! emergency_stop_button)</i></b>, Response = <b><i>(! eStopPermissionOk)</i></b>.",
+                        "description": "ENFORCED: in the interval defined by the entire execution.\nTRIGGER: every point in the interval where <b><i>(! emergency_stop_button)</i></b> is true.\nREQUIRES: for every trigger, RES must hold at the next time step.",
+                        "diagram": "_media/user-interface/examples/svgDiagrams/null_holding_next_satisfaction.svg",
+                        "scope_mode_pt": "BAD_PT",
+                        "scope_mode_ft": "BAD_FT",
+                        "regular_condition_unexp_pt": "(! emergency_stop_button)",
+                        "regular_condition_unexp_ft": "(! emergency_stop_button)",
+                        "regular_condition_unexp_pctl": "(! emergency_stop_button)",
+                        "regular_condition_SMV_pt": "(! emergency_stop_button)",
+                        "regular_condition_SMV_ft": "(! emergency_stop_button)",
+                        "regular_condition_PRISM_pctl": "(! emergency_stop_button)",
+                        "post_condition_unexp_pt": "(! eStopPermissionOk)",
+                        "post_condition_unexp_ft": "(! eStopPermissionOk)",
+                        "post_condition_unexp_pctl": "(! eStopPermissionOk)",
+                        "post_condition_SMV_pt": "(! eStopPermissionOk)",
+                        "post_condition_SMV_ft": "(! eStopPermissionOk)",
+                        "post_condition_PRISM_pctl": "(! eStopPermissionOk)",
+                        "ft": "(LAST V ((! emergency_stop_button) -> (LAST | (X (! eStopPermissionOk)))))",
+                        "pt": "(H ((Y (! emergency_stop_button)) -> ((! eStopPermissionOk) | (Z FALSE))))",
+                        "pctl": "P>=1[(G ((! emergency_stop_button) => (P>=1[(LAST | (X (! eStopPermissionOk)))])))]",
+                        "ptExpanded": "(H ((Y (! emergency_stop_button)) -> ((! eStopPermissionOk) | (Z FALSE))))",
+                        "CoCoSpecCode": "H((YtoPre(not (emergency_stop_button)) => (not (eStopPermissionOk) or ZtoPre(false))))",
+                        "ftExpanded": "(LAST V ((! emergency_stop_button) -> (LAST | (X (! eStopPermissionOk)))))",
+                        "pctlExpanded": "P>=1[(G ((! emergency_stop_button) => (P>=1[(false | (X (! eStopPermissionOk)))])))]",
+                        "ftInfAUExpanded": "(G ((! emergency_stop_button) -> (X (! eStopPermissionOk))))",
+                        "component": "safetyController"
+                    },
+                    "template": {},
+                    "_id": "fbb9d900-dcce-11f0-89f6-7d202990de8c",
+                    "_rev": "13-68d270264c990ba9d57ad0022e14db49"
+                }
+            ],
+            "selectedReqs": [
+                "REQ-1",
+                "REQ-6'",
+                "REQ-2",
+                "REQ-7",
+                "REQ-3",
+                "REQ-4",
+                "REQ-5",
+                "REQ-8",
+                "SAFETY-1"
+            ]
+        }
+    ]
+}
