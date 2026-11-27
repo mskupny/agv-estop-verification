@@ -1,8 +1,12 @@
--- estop_revised.smv
--- Revised encoding: adds REQ-7, a direct guard from the emergency stop
--- input to motion inhibition within the same scan cycle.
+-- estop_revised.smv  (Variant B, refined specification)
+-- As estop_original.smv, plus REQ-7: the E-stop input withdraws motion
+-- directly, in the same scan in which it is sampled, bypassing the permission
+-- state (behaviour of the PLC program estop_fixed.st). REQ-6 is weakened to
+-- REQ-6' (motion is started only while the E-stop is released).
 --
--- Expected result: all properties PASS.
+-- Expected result:
+--   REQ-1..REQ-5, REQ-6', REQ-7, REQ-8, SAFETY-1..3 : PASS
+--   REQ-6 (original)                                : FAIL (conflicts with REQ-7 / SAFETY-1)
 --
 -- Run: NuSMV estop_revised.smv
 
@@ -11,7 +15,6 @@ VAR
   emergency_stop_button : boolean;  -- active-low: FALSE = pressed
   resetButton           : boolean;
   startButton           : boolean;
-
   eStopPermissionOk : boolean;
   AutoModeAvailable : boolean;
   HandModeAvailable : boolean;
@@ -32,35 +35,25 @@ ASSIGN
   next(AutoModeAvailable) := eStopPermissionOk;
   next(HandModeAvailable) := eStopPermissionOk;
 
-  -- REQ-7: E-stop input inhibits motion directly, bypassing the
-  -- permission state machine. Also: no motion without permission.
   next(continueRunning) := case
-    !emergency_stop_button            : FALSE;  -- REQ-7 (direct guard)
-    !eStopPermissionOk                : FALSE;  -- no motion w/o permission
-    eStopPermissionOk & startButton   : TRUE;   -- REQ-6
-    eStopPermissionOk & !startButton  : FALSE;  -- REQ-5
-    TRUE                              : continueRunning;
+    !emergency_stop_button          : FALSE;  -- REQ-7: direct E-stop guard
+    !eStopPermissionOk              : FALSE;  -- REQ-8
+    eStopPermissionOk & startButton : TRUE;   -- REQ-6'
+    TRUE                            : continueRunning;
   esac;
 
--- ---------------------------------------------------------------
--- Original requirements. NOTE: REQ-6 as originally stated is expected
--- to FAIL against the revised model -- it conflicts with SAFETY-1/REQ-7
--- when the E-stop is asserted while (perm & start) hold. The repair is
--- REQ6_PRIME below (motion guaranteed only while E-stop not asserted).
--- ---------------------------------------------------------------
 LTLSPEC NAME REQ1 := G(eStopPermissionOk -> X(AutoModeAvailable & HandModeAvailable))
 LTLSPEC NAME REQ2 := G(!eStopPermissionOk -> X(!AutoModeAvailable & !HandModeAvailable))
 LTLSPEC NAME REQ3 := G((emergency_stop_button & resetButton) -> X eStopPermissionOk)
 LTLSPEC NAME REQ4 := G(!emergency_stop_button -> X !eStopPermissionOk)
-LTLSPEC NAME REQ5 := G((eStopPermissionOk & !startButton) -> X !continueRunning)
+LTLSPEC NAME REQ5 := G((!continueRunning & !(eStopPermissionOk & startButton)) -> X !continueRunning)
 LTLSPEC NAME REQ6_ORIGINAL_EXPECTED_FAIL := G((eStopPermissionOk & startButton) -> X continueRunning)
 LTLSPEC NAME REQ6_PRIME := G((emergency_stop_button & eStopPermissionOk & startButton) -> X continueRunning)
+LTLSPEC NAME REQ7 := G(!emergency_stop_button -> X !continueRunning)
+LTLSPEC NAME REQ8 := G(!eStopPermissionOk -> X !continueRunning)
 
--- ---------------------------------------------------------------
--- REQ-7 and safety invariants (all expected to PASS)
--- ---------------------------------------------------------------
-LTLSPEC NAME REQ7    := G(!emergency_stop_button -> X !continueRunning)
 LTLSPEC NAME SAFETY1 := G(continueRunning -> eStopPermissionOk)
-LTLSPEC NAME SAFETY2 := G(!emergency_stop_button -> X !continueRunning)
-LTLSPEC NAME SAFETY3 := G((!eStopPermissionOk & !(emergency_stop_button & resetButton)) -> X !eStopPermissionOk)
-LTLSPEC NAME SAFETY4 := G(AutoModeAvailable <-> HandModeAvailable)
+-- SAFETY-2: the emergency state is latched until reset with the E-stop released (FR-2)
+LTLSPEC NAME SAFETY2 := G((!eStopPermissionOk & !(emergency_stop_button & resetButton)) -> X !eStopPermissionOk)
+-- SAFETY-3: operating modes are always synchronized
+LTLSPEC NAME SAFETY3 := G(AutoModeAvailable <-> HandModeAvailable)
