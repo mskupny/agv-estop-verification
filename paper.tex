@@ -1,45 +1,18 @@
-\documentclass{ieeeaccess}
+% Version for Robotics and Autonomous Systems (Elsevier), elsarticle class.
+% Based on springer_jirs_v4.tex (numeric references). Abstract from v5.
+\documentclass[preprint,12pt]{elsarticle}
 
-\usepackage{cite}
-\usepackage{amsmath,amssymb,amsfonts,amsthm}
-\usepackage{algorithmic}
-\usepackage{algorithm}
+\usepackage[T1]{fontenc}
 \usepackage{graphicx}
-\usepackage{textcomp}
+\usepackage{amsmath,amssymb,amsfonts,amsthm}
+\usepackage{hyperref}
 \usepackage{booktabs}
-\usepackage{array,tabularx}
+\usepackage{array}
 \usepackage{listings}
 \usepackage{xcolor}
-\usepackage{enumerate}
-\usepackage{url}
 
-\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
-
-\usepackage{bm}
-\makeatletter
-\AtBeginDocument{\DeclareMathVersion{bold}
-\SetSymbolFont{operators}{bold}{T1}{times}{b}{n}
-\SetSymbolFont{NewLetters}{bold}{T1}{times}{b}{it}
-\SetMathAlphabet{\mathrm}{bold}{T1}{times}{b}{n}
-\SetMathAlphabet{\mathit}{bold}{T1}{times}{b}{it}
-\SetMathAlphabet{\mathbf}{bold}{T1}{times}{b}{n}
-\SetMathAlphabet{\mathtt}{bold}{OT1}{pcr}{b}{n}
-\SetSymbolFont{symbols}{bold}{OMS}{cmsy}{b}{n}
-\renewcommand\boldmath{\@nomath\boldmath\mathversion{bold}}}
-\makeatother
-
-\theoremstyle{definition}
-\newtheorem{definition}{Definition}
-\newtheorem{theorem}{Theorem}
-\newtheorem{assumption}{Assumption}
-
-\newcommand{\G}{\mathbf{G}}
-\newcommand{\X}{\mathbf{X}}
-\newcommand{\F}{\mathbf{F}}
-
-% Placeholder macro: highly visible marker for content to be filled in
-% before submission. Remove all \todoph{} calls before submitting.
-\newcommand{\todoph}[1]{\textbf{\textcolor{red}{[TODO: #1]}}}
+% Visible marker for values that must be filled in before submission.
+\newcommand{\todo}[1]{\textcolor{red}{\textbf{[TODO: #1]}}}
 
 \lstdefinestyle{nusmv}{
   language={},
@@ -59,698 +32,605 @@
   breaklines=true
 }
 
-\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
-    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+\theoremstyle{plain}
+\newtheorem{proposition}{Proposition}
+\newtheorem{assumption}{Assumption}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+
+\raggedbottom
+\setlength{\emergencystretch}{2em}
 
 \begin{document}
-\history{Date of publication xxxx 00, 0000, date of current version xxxx 00, 0000.}
-\doi{10.1109/ACCESS.2026.DOI}
 
-\title{From Normative Text to Verified Control Logic: Multi-Layer Formal Verification and Hardware-in-the-Loop Validation of an AGV Emergency Stop System}
+\begin{frontmatter}
 
-\author{\uppercase{Michal Skupny}\authorrefmark{1}}
+\title{From Normative Text to Verified Control Logic: Multi-Layer Formal Verification and On-target Validation of an AGV Emergency Stop System}
 
-\address[1]{Institute of Robotics and Machine Intelligence, Poznan University of Technology, Piotrowo 3A, 60-965 Pozna\'{n}, Poland (e-mail: michal.skupny@put.poznan.pl;)}
+\author[put]{Micha\l{} Skupny}
+\ead{michal.skupny@put.poznan.pl}
 
-% Funding: This work was supported by Poznan University of Technology.
-
-\markboth
-{Skupny \headeretal: From Normative Text to Verified Control Logic}
-{Skupny \headeretal: From Normative Text to Verified Control Logic}
-
-\corresp{Corresponding author: Michal Skupny (e-mail: michal.skupny@put.poznan.pl).}
+\affiliation[put]{organization={Institute of Robotics and Machine Intelligence, Poznan University of Technology},
+            addressline={Piotrowo 3A},
+            city={Poznan},
+            postcode={61-138},
+            country={Poland}}
 
 \begin{abstract}
-Industrial safety standards such as ISO 13850 and ISO 3691-4 define normative requirements for Automated Guided Vehicles in natural language, creating a gap between normative intent and the verified control logic that implements it. This article presents a multi-layer verification methodology that bridges this gap with full traceability from standard clause to verified property. Requirements are formalized and analyzed at the specification level using FRET, model checked as a composed synchronous system in NuSMV, verified against real-time deadlines in UPPAAL, and validated on physical controller hardware. Applied to the emergency stop function of an industrial AGV, the pipeline exposes a one-cycle permissive window in which motion may persist for one controller scan cycle after emergency stop activation, although every individual formalized requirement is satisfied. We characterize how this effect, rooted in the well-understood distinction between temporal succession and causal immediacy in synchronous execution models, systematically manifests in next-state temporal logic specifications derived from normative requirements, and we give a formal statement with explicit assumptions under which the permissive window necessarily arises. We further examine empirically which specification-level analyses, satisfiability-based consistency checking versus realizability checking, can expose the window and under what conditions, and we measure the predicted one-cycle latency difference between the original and the refined control logic on a physical programmable logic controller in a hardware-in-the-loop experiment. The results delineate which error classes each verification layer detects, and demonstrate that requirements-level analysis, behavioral model checking, real-time verification, and hardware validation address complementary aspects of safety assurance.
+Safety standards for automated guided vehicles (AGVs), such as ISO~13850 and ISO~3691-4, describe the emergency stop in natural language. We present a pipeline that carries the requirements from the standard to a verified controller in four layers: requirement analysis with the tool FRET, behavioral model checking with NuSMV, timing verification with UPPAAL, and measurement on a physical programmable logic controller (PLC). Applied to an AGV emergency stop, the pipeline found a gap that every individual requirement hides: after the stop is pressed, the controller may withdraw the permission to operate but still allow motion for one more step. We show formally when this happens. It follows from writing two requirements in the form ``at the next step'', a known property of synchronous execution. Consistency checking does not see it. Realizability checking finds it only when the safety rule is written as an invariant, and then names the four requirements that cause it. Model checking returns a counterexample. Timing verification shows that the original design withdraws motion up to 20~ms after the stop is pressed, while the corrected design needs at most 10~ms. On the PLC, in all 200 trials the original logic needed exactly one more scan cycle than the corrected logic. Each layer detects a different class of errors; only their combination finds the gap and confirms that the hardware behaves as the models predict.
 \end{abstract}
 
-\begin{keywords}
-Automated guided vehicles, emergency stop, formal verification, FRET, hardware-in-the-loop, ISO 13850, model checking, NuSMV, programmable logic controllers, requirements engineering, timed automata, UPPAAL.
-\end{keywords}
+\begin{highlights}
+\item Four-layer pipeline from ISO 13850 text to a verified PLC controller
+\item Correct next-step requirements still allow motion one step after stop
+\item FRET realizability finds the gap only for an invariant safety rule
+\item NuSMV and UPPAAL expose the gap; the fix cuts stop time from 20 to 10 ms
+\item On an S7-1200 PLC, 200 of 200 trials show exactly one extra scan
+\end{highlights}
 
-\titlepgskip=-21pt
+\begin{keyword}
+Automated guided vehicles \sep emergency stop \sep formal verification \sep FRET \sep realizability \sep model checking \sep NuSMV \sep timed automata \sep UPPAAL \sep programmable logic controllers
+\end{keyword}
 
-\maketitle
+\end{frontmatter}
 
+% =====================================================================
 \section{Introduction}
 \label{sec:introduction}
-\PARstart{A}{utomated} Guided Vehicles (AGVs) operating in shared workspaces must satisfy strict safety requirements defined by international standards such as ISO~13850 (Emergency Stop) \cite{ISO13850} and ISO~3691-4 (Driverless Trucks) \cite{ISO3691-4}. These standards are expressed in natural language, while their implementation requires precise, executable control logic with well-defined temporal semantics.
 
-This creates a fundamental formalization gap: informal requirements must be translated into formal specifications that preserve both logical intent and execution semantics. Specification-level analysis of requirements alone is insufficient, as it does not account for behavioral effects arising from synchronous updates and timing assumptions in the implementation model, nor for the physical timing characteristics of the target hardware.
+Automated guided vehicles (AGVs) share their workspace with people, so they must meet safety standards such as ISO~13850 (emergency stop)~\cite{ISO13850} and ISO~3691-4 (driverless industrial trucks)~\cite{ISO3691-4}. These standards are written in natural language. They say what the emergency stop must do, but not how to write it as a precise requirement or how to check it. In practice, an engineer reads the standard and writes the control program directly. If the reading is subtly wrong, the program is checked against the wrong intention, and nobody notices.
 
-Safety standards such as ISO~13850 impose requirements that span distinct semantic layers, each with its own correctness criterion:
+Formal methods can close this gap, but no single analysis covers everything. A requirement can be logically correct and still behave badly when it runs on a controller that works in cycles. A controller can be correct in abstract steps and still be too slow. And a model can be correct while the real hardware behaves differently. We therefore check the same requirements in four layers, each with its own question:
+
 \begin{description}
-  \item \textbf{Layer~1 -- Requirement-level specification.} Obligations, permissions, and prohibitions derived from normative text. Correctness criteria: \emph{internal consistency} (no requirement contradicts another) and \emph{realizability} (a controller satisfying all requirements against every admissible environment exists).
-  \item \textbf{Layer~2 -- Discrete behavioral.} Reachability, state composition, and execution semantics of the control model. Correctness criterion: \emph{behavioral safety} -- no reachable state violates a safety invariant.
-  \item \textbf{Layer~3 -- Temporal / physical.} Real-time deadlines, bounded response, and clock constraints. Correctness criterion: \emph{temporal adequacy} -- all deadlines are met under the concrete execution model.
-  \item \textbf{Layer~4 -- Physical realization.} Execution on target hardware. Correctness criterion: \emph{empirical conformance} -- measured behavior matches the verified models.
+  \item[Layer~1 -- Requirements.] Do the requirements contradict each other, and can any controller satisfy all of them? We use FRET~\cite{FRETtool,FRETgen}.
+  \item[Layer~2 -- Behavior.] Can the controller described by the requirements ever reach an unsafe state? We use the model checker NuSMV~\cite{Cimatti2002NuSMV}.
+  \item[Layer~3 -- Timing.] Does the controller react within a given time? We use the timed model checker UPPAAL~\cite{Behrmann2006UPPAAL}.
+  \item[Layer~4 -- Hardware.] Does a physical programmable logic controller (PLC) behave as the models predict? We measure it.
 \end{description}
 
-We instantiate the first three layers with established verification tools -- FRET \cite{Giannakopoulou2018FRET,Giannakopoulou2019FRET} for requirements-level analysis, NuSMV \cite{Cimatti2002NuSMV} for behavioral reachability, and UPPAAL \cite{Behrmann2006UPPAAL} for time-bounded safety -- not because these tools are the only possible choices, but because each targets a distinct semantic layer. The fourth layer is instantiated by a hardware-in-the-loop (HIL) experiment on a physical programmable logic controller (PLC). The pipeline is a methodological vehicle; the contribution is the cross-layer alignment analysis it enables, together with an empirical delineation of what each layer can and cannot detect.
+Other tools could fill each layer; what matters is that each answers a different question.
 
-We demonstrate this framework on the emergency stop function of an industrial AGV. Behavioral model checking exposed a one-cycle permissive window: the system could continue motion for one controller scan cycle after emergency stop activation, while satisfying every individual formalized requirement. The window is a manifestation of a phenomenon well understood in the synchronous-languages community -- the next-state operator $\X$ expresses temporal succession, not causal immediacy, and synchronous update semantics impose no intra-step causal ordering \cite{Esterel,Halbwachs}. Our focus is not on rediscovering this phenomenon but on characterizing how it systematically arises when normative requirements are translated into next-state temporal logic specifications, which analyses expose it, and how it propagates -- measurably -- to physical controller hardware.
+We apply the pipeline to the emergency stop of an industrial AGV. NuSMV found a state in which the controller has already withdrawn the permission to operate but still allows motion, for exactly one step. Every requirement is satisfied in this state; only their combination produces it. The cause is well known in synchronous programming languages~\cite{Esterel,Halbwachs}: a requirement of the form ``at the next step'' says when something must happen, not that it happens because of something else. We do not claim to discover this effect. We study how it arises when requirements are taken from a standard, which analyses can see it, and how large it is on real hardware. We call the logical effect a \emph{one-step permissive successor} and its physical form on a cyclic controller a \emph{one-cycle permissive window}.
 
-\smallskip
-\noindent
-This article makes four contributions:
-\begin{enumerate}
-  \item A \textbf{multi-layer verification methodology} with full traceability from ISO clause to verified property and to measured hardware behavior, together with a cross-layer analysis delineating which error classes each layer detects and which it structurally cannot.
-  \item A \textbf{formal characterization of the one-cycle permissive window} that arises when suppression requirements are encoded with the next-state operator under synchronous update semantics, stated as a theorem with explicit assumptions on the transition system and its inputs.
-  \item An \textbf{empirical study of the detection boundary at the requirements level}: we show experimentally which FRET analyses (satisfiability-based consistency checking, realizability checking) expose the permissive window, under which formulations of the requirement set, and which do not.
-  \item A \textbf{hardware-in-the-loop validation}: the one-cycle latency difference predicted by the behavioral model is reproduced and measured on a physical PLC, closing the loop between formal model and physical execution.
-\end{enumerate}
+We study three questions. \emph{Origin}: why do correct requirements produce an unsafe state? \emph{Detection}: which of the four layers can find it, and under which conditions? \emph{Magnitude}: how large is the effect in time and on hardware?
 
-The remainder of this article is organized as follows. Section~\ref{sec:related} reviews related work. Section~\ref{sec:estop_iso} derives the functional requirements from the ISO standards. Section~\ref{sec:methodology} presents the multi-layer methodology. Sections~\ref{sec:fret}--\ref{sec:uppaal} present the requirements-level, behavioral, and time-bounded analyses. Section~\ref{sec:hil} presents the hardware-in-the-loop validation. Section~\ref{sec:crosslayer} presents the cross-layer alignment analysis, Section~\ref{sec:discussion} discusses the findings and their limitations, and Section~\ref{sec:conclusion} concludes.
+\textbf{Contributions.} (1)~A four-layer pipeline with traceability from the clauses of the standard to verified properties and measured behavior. (2)~A formal statement of when the permissive successor must occur, with its assumptions made explicit. (3)~An empirical account of which analyses detect it: consistency checking never does, realizability checking does only for an invariant form of the safety rule, model checking returns a counterexample, and timing verification measures it. (4)~A measurement on a PLC in which the predicted difference of one scan cycle appears in every trial.
 
+% =====================================================================
+\section{Background}
+\label{sec:background}
+
+This section explains the notions used in the rest of the article.
+
+\textbf{Requirements in FRET.} FRET~\cite{FRETtool,FRETgen,Mavridou2026} is a tool from NASA for writing requirements in a structured form of English, called FRETish, and translating them into linear temporal logic (LTL). A typical FRETish requirement reads ``whenever $C$, the component shall at the next timepoint satisfy $R$''. Two LTL operators are enough for this article. $G\,\varphi$ (``globally'') means that $\varphi$ holds at every step. $X\,\varphi$ (``next'') means that $\varphi$ holds at the next step. The requirement above becomes $G(C \rightarrow X R)$: at every step at which $C$ holds, $R$ must hold one step later. If ``at the next timepoint'' is replaced by ``immediately'', it becomes $G(C \rightarrow R)$: $R$ must hold at the same step.
+
+\textbf{Consistency and realizability.} FRET offers two checks of a requirement set. A set is \emph{consistent} if at least one behavior satisfies all requirements at once. A set is \emph{realizable} if a controller exists that satisfies all requirements \emph{whatever the environment does}. To check realizability, the user declares which variables are inputs (chosen by the environment, here the buttons) and which are outputs (chosen by the controller). Realizability is the stronger question: an operator may press the emergency stop at any moment, and the controller must still meet every requirement. If a set is not realizable, FRET can name a minimal subset of requirements that conflict, called a \emph{conflict}~\cite{Katis2022}.
+
+\textbf{PLC scan cycle.} A PLC works in cycles, called scans. At the start of a scan it reads all inputs, then computes all outputs from these values, and at the end of the scan it writes all outputs at once. An input that changes during a scan is seen only in the next scan. Within one scan, the outputs do not see each other's new values. This is called synchronous execution. It is the execution model of IEC~61131-3 programs, which recent PLC verifiers also use~\cite{Dantas2026}, of synchronous languages such as Esterel~\cite{Esterel} and Lustre~\cite{Halbwachs}, and of the model checker NuSMV.
+
+\textbf{Model checking.} A model checker such as NuSMV~\cite{Cimatti2002NuSMV} explores every state that a model can reach and checks a property in all of them. If the property fails, it returns a \emph{counterexample}: a sequence of states that leads to the violation. In NuSMV, one transition of the model corresponds to one scan of the PLC.
+
+\textbf{Timed automata.} UPPAAL~\cite{Behrmann2006UPPAAL}, which is applied in many domains including industrial control~\cite{Grobelna2025}, describes a system as a set of automata with \emph{clocks}. A clock measures the time since it was last reset, and transitions can wait for a clock to reach a value. UPPAAL checks properties such as ``in every reachable state, clock $x$ is at most 10~ms'' (written \texttt{A[] x <= 10}) or ``some reachable state has the controller in state RUNNING'' (\texttt{E<> RUNNING}).
+
+% =====================================================================
 \section{Related Work}
 \label{sec:related}
 
-\subsection{From Normative Standards to Formal Specifications}
-ISO 13850:2015 \cite{ISO13850} and ISO 3691-4:2020 \cite{ISO3691-4} define the normative requirements for an AGV emergency stop in natural language, specifying what must be in place without defining how to implement or verify it. The challenge of translating normative safety requirements into verified control logic has long been recognized as a fundamental problem in safety-critical systems engineering. Rushby \cite{Rushby} identifies the gap between informal standards and mathematically precise specifications as a core motivation for formal methods in certification.
+Informal requirements are ambiguous, which is a main reason for writing them formally~\cite{FerrariSpoletini2025}, and formal methods are applied in industry from requirements elicitation to runtime monitoring~\cite{terBeek2024}. For industrial automation, PLC programs are translated into formal models and checked. PLCverif~\cite{PLCverify} translates IEC~61131-3 programs into NuSMV models and is now offered as a verification service for safety-critical PLC code~\cite{LopezMiguel2025}. ESBMC-PLC+~\cite{DantasPlus2026} is presented as its successor. ESBMC-PLC~\cite{Dantas2026} checks ladder-logic programs by modeling the scan cycle as an endless loop with free inputs, the same execution model we use, and Lee and Bae~\cite{LeeBae2025} add networked controllers and the continuous behavior of the physical environment to the PLC semantics. \'Ad\'am et al.~\cite{Adam2023} integrated FRET into PLCverif, so that PLC code can be checked against requirements written in FRETish, and LLM4PLC~\cite{Fakih2024} lets a language model write PLC code that is then checked by a model checker. All these approaches check code against a specification that is taken as correct. The problem studied here lies in the specification itself: the original controller in this article (Variant~A, Section~\ref{sec:hil}) satisfies all its requirements and would pass such a check. We therefore start earlier, at the requirements, and use the PLC to confirm what the models predict.
 
-In the industrial automation domain, formal verification of PLC programs has been addressed using the B method \cite{Darvas} and counterexample-guided abstraction refinement \cite{Biallas}, demonstrating that controller-level verification is both feasible and necessary. PLCverif \cite{PLCverify} automates this process by translating IEC~61131-3 programs directly into NuSMV models, enabling exhaustive state-space exploration of existing controller implementations. Our approach is complementary: rather than verifying generated code, we apply model checking at the requirements level -- prior to implementation -- and show that hazards such as the one-cycle permissive window can be detected and eliminated before any PLC code is written, and we then validate the prediction on physical hardware.
+FRET~\cite{Mavridou2026} is used beyond requirement analysis: its requirements have been turned into runtime monitors~\cite{Perez2022,Aurandt2026}, and its realizability check names the requirements that conflict~\cite{Katis2022}. Temporal logic is the most common property language in the verification of autonomous robots~\cite{Luckcuck2019,Azaiez2025}, and it is also used to synthesize controllers~\cite{Yin2024,Tumova2026}. Translating natural language into temporal logic with language models is an active line of work~\cite{nl2spec}; recent methods also decide when not to trust a translation, using statistical guarantees~\cite{ConformalNL2LTL,SCPNL2TL}. In a companion study~\cite{MIDI} we propose a translator that refuses a translation on the basis of explicit checks (Section~\ref{sec:methodology}). Other work combines several tools, for example formal and non-formal techniques for the different components of a rover~\cite{Cardoso2020}, because no single technique covers all levels of abstraction. Here all tools are applied to the same requirements, and each answers a different question. To our knowledge, which of these analyses can detect a permissive successor in requirements taken from an emergency-stop standard has not been studied before.
 
-\subsection{Formal Methods and Temporal Reasoning}
-Linear Temporal Logic (LTL) has been widely used to specify and verify safety properties in robotics \cite{KressGazit2009}, and symbolic model checkers such as NuSMV \cite{Cimatti2002NuSMV} enable exhaustive verification of LTL specifications over finite-state models. For timing-critical systems, timed automata and tools such as UPPAAL \cite{Behrmann2006UPPAAL} extend these models with clocks and guards. The Formal Requirements Elicitation Tool (FRET) \cite{Giannakopoulou2018FRET,Giannakopoulou2019FRET} bridges natural language and temporal logic via FRETish, a controlled natural language that has been applied in aerospace and cyber-physical systems.
-
-\subsection{Synchronous Semantics and Causality}
-The permissive window analyzed in Section~\ref{sec:nusmv} is a structural consequence of synchronous update semantics -- the execution model underlying synchronous programming languages such as Esterel \cite{Esterel} and Lustre \cite{Halbwachs}, PLC scan-cycle execution per IEC~61131-3, and symbolic model checkers such as NuSMV and nuXmv. In these models, all variables are updated simultaneously within a single reaction step, imposing no intra-step causal ordering. The distinction between temporal succession and causal immediacy, and the resulting need for careful encoding of instantaneous reactions, is well understood in the synchronous-languages community \cite{Esterel}. Our contribution is not this distinction itself, but its systematic manifestation in a specific and practically important setting: next-state LTL specifications derived from normative safety requirements via controlled natural language, composed under synchronous semantics, and executed on scan-cycle PLC hardware. To the best of our knowledge, the detection boundary of this effect across requirements-level analyses (satisfiability versus realizability), behavioral model checking, and physical measurement has not previously been delineated empirically in this setting.
-
-\subsection{Multi-Tool and Complementary Verification}
-Prior work has combined theorem proving and model checking \cite{Bjorner1996} for redundant verification, using different tools to check the same properties. Formal verification has also been applied to robotic systems \cite{Webster2021}, though typically with single tools in isolation. Our approach differs in emphasizing \emph{complementary} verification: each tool and formalism targets a distinct correctness dimension (requirements-level structure, behavioral safety, real-time responsiveness, physical conformance) of the same safety requirements. This is motivated by the observation that errors in safety-critical systems often arise not from logical inconsistency but from mismatches between abstraction levels and timing assumptions -- a problem that no single formalism can address.
-
-\section{Emergency Stop Requirements from ISO Standards}
+% =====================================================================
+\section{Case Study: Emergency-Stop Requirements}
 \label{sec:estop_iso}
 
-The emergency stop function is governed by two primary standards: ISO~3691-4:2020, Clause~4.8.1, which requires that AGVs provide an emergency stop function compliant with ISO~13850:2015 \cite{ISO3691-4}; and ISO~13850:2015 itself, whose Clauses~4.1.1 and~4.1.5 establish the detailed requirements \cite{ISO13850}. From these standards, the following functional requirements were extracted:
+ISO~3691-4:2020~\cite{ISO3691-4} (Clause~4.8.1) requires an emergency stop that complies with ISO~13850:2015~\cite{ISO13850}. Clauses~4.1.1 and~4.1.5 of ISO~13850 describe its behavior. From them we derived six concerns:
 
 \begin{itemize}
-\item \textbf{FR-1: Continuous Availability.} Emergency stop must remain available in all operating modes.
-\item \textbf{FR-2: Latching Behavior.} Emergency stop persists until manual reset; no automatic clearing.
-\item \textbf{FR-3: Reset Does Not Restart.} Reset enables restart but does not initiate it; a separate start command is required.
-\item \textbf{FR-4: Motion Inhibition.} Affected operations are not reinitiated until the emergency stop is cleared and reset.
-\item \textbf{FR-5: Safe Shutdown.} Hazardous motions cease in a controlled manner without introducing new risks.
-\item \textbf{FR-6: Response Time.} Emergency stop must activate within defined time limits ($\leq$~100~ms per Category~0 stop requirements).
+\item \textbf{FR-1 Availability:} the emergency stop works in all operating modes.
+\item \textbf{FR-2 Latching:} after a stop, the emergency state stays until a manual reset.
+\item \textbf{FR-3 Reset does not restart:} after a reset, a separate start command is needed.
+\item \textbf{FR-4 Motion inhibition:} motion does not resume until the stop is released and reset.
+\item \textbf{FR-5 Safe shutdown:} motion stops without creating new hazards.
+\item \textbf{FR-6 Response time:} the stop takes effect within a given time. We use 100~ms as the limit for the controller. This is a choice of the case study, not a value given by ISO~13850.
 \end{itemize}
 
-These requirements were mapped to the system variables listed in Table~\ref{tab:system_variables}, which define the interface between the safety controller and the AGV control system. The table consolidates, for each variable, its role in the interface, its domain, and its normative source.
+The controller has three inputs and four outputs (Table~\ref{tab:system_variables}). The emergency-stop input is \emph{active-low}: it is true when the button is \emph{not} pressed. Pressing the button, a broken wire, or a loss of power therefore all have the same effect, which is the fail-safe principle of IEC~61508~\cite{IEC61508}. The start button is a short press. Once motion has started, it continues as long as permission is granted, and it stops one step after permission is withdrawn. This is how the PLC programs of Section~\ref{sec:hil} work, and all models in this article use the same behavior.
 
-\begin{table*}[t]
+\begin{table}[tbp]
 \centering
-\caption{System Variables: Interface, Domain, and Normative Source}
+\caption{Inputs and outputs of the emergency-stop controller (all Boolean).}
 \label{tab:system_variables}
-\small
-\begin{tabular}{P{0.16\textwidth} P{0.08\textwidth} P{0.07\textwidth} P{0.42\textwidth} P{0.13\textwidth}}
-\toprule
-\textbf{Variable} & \textbf{Role} & \textbf{Domain} & \textbf{Description} & \textbf{ISO Source}\\
-\midrule
-emergency\_stop\_button & Input & Boolean & Hardware E-stop button state; \emph{active-low}: true = not pressed, false = pressed & ISO 13850, 4.1.1 \\
-resetButton & Input & Boolean & Manual reset button; active-high: true = pressed & ISO 13850, 4.1.5 \\
-startButton & Input & Boolean & Start command; active-high: true = pressed & ISO 13850, 4.1.5 \\
-eStopPermissionOk & Output & Boolean & Permission state: true = system may operate, false = emergency state & Derived \\
-AutoModeAvailable & Output & Boolean & Automatic mode enabled & ISO 3691-4 \\
-HandModeAvailable & Output & Boolean & Manual/hand mode enabled & ISO 3691-4 \\
-continueRunning & Output & Boolean & Motion permission: true = AGV drives may move & Derived \\
-\bottomrule
-\multicolumn{5}{p{0.92\textwidth}}{\textbf{Note on signal logic:} the emergency stop button uses active-low safety logic per IEC 61508 \cite{IEC61508} fail-safe design principles. If the button is pressed, the wire breaks, or power is lost, the signal goes to false, triggering the emergency state.} \\
-\end{tabular}
-\end{table*}
-
-\section{Multi-Layer Verification Methodology}
-\label{sec:methodology}
-
-Fig.~\ref{fig:pipeline} summarizes the methodology. Normative text from the ISO standards is manually decomposed into functional requirements (Section~\ref{sec:estop_iso}), which are formalized in FRETish and automatically translated to LTL by FRET (Layer~1). The LTL requirements are then composed into a synchronous transition system in NuSMV and model checked against the requirements and against additional safety invariants (Layer~2). The refined design is re-modeled as a network of timed automata in UPPAAL and verified against the real-time deadline of FR-6 (Layer~3). Finally, both the original and the refined control logic are implemented on a physical PLC, and the response latency is measured in a hardware-in-the-loop setup (Layer~4).
-
-Each artifact carries a traceability link to its normative source: every verified property in Layers~2--4 is traceable through its LTL formalization and FRETish statement to a specific ISO clause (Table~\ref{tab:traceabilityMatrix}). This traceability is a practical prerequisite for using verification evidence in a safety case.
-
-\begin{figure*}[t]
-\centering
-% TODO: create pipeline overview figure (ISO text -> FR-1..6 -> FRETish -> LTL ->
-% NuSMV model + properties -> counterexample -> REQ-7 refinement -> UPPAAL -> HIL)
-\includegraphics[width=2.1\columnwidth]{graph_ltl_trimmed.PNG}
-\caption{Multi-layer verification pipeline showing traceability links from ISO normative requirements through FRET, NuSMV, UPPAAL to hardware-in-the-loop testing, with refinement loop enabling counterexample-driven requirements updates.}
-\label{fig:pipeline}
-\end{figure*}
-
-\section{Layer 1: Requirements-Level Analysis with FRET}
-\label{sec:fret}
-
-The first semantic layer concerns the properties of the requirement set itself: do the obligations, permissions, and prohibitions extracted from the ISO standards contradict one another, and does a controller satisfying all of them exist? We instantiate this analysis using FRET \cite{Giannakopoulou2018FRET,Giannakopoulou2019FRET}, which translates controlled natural language (FRETish) into LTL and supports several analyses over the resulting formulas.
-
-\subsection{From Normative Text to Temporal Logic}
-The Formal Requirements Elicitation Tool (FRET), developed by NASA Ames Research Center, provides a structured approach to translating natural language requirements into formal temporal logic. FRET uses FRETish, a controlled natural language with the pattern:
-\begin{equation}
-\label{eq:fret-pattern}
-\textit{[scope]},\;
-\textit{[component]} \;\textbf{shall}\;
-\textit{[timing]}\;
-\textit{[condition]}\;
-\textit{[response]}
-\end{equation}
-
-Each functional requirement from Section~\ref{sec:estop_iso} was systematically translated into FRETish syntax, then automatically converted to LTL by FRET. The resulting formalizations, together with their normative sources, are shown in Table~\ref{tab:fretishLTL}. The system variables used in these requirements are defined in Table~\ref{tab:system_variables}.
-
-\begin{table*}[t]
-\centering
-\caption{Emergency Stop Requirements: ISO Source, FRETish Statement, and Generated LTL}
-\label{tab:fretishLTL}
-\small
-\begin{tabular}{P{0.05\textwidth} P{0.09\textwidth} P{0.36\textwidth} P{0.38\textwidth}}
-\toprule
-\textbf{ID} & \textbf{ISO Source} & \textbf{FRETish Requirement} & \textbf{Generated LTL} \\
-\midrule
-REQ-1 & ISO 3691-4, 4.8.1 & if eStopPermissionOk, safetyController shall at the next timepoint satisfy (AutoModeAvailable \& HandModeAvailable) & $\G(\mathit{eStopPermissionOk} \rightarrow \X(\mathit{AutoModeAvailable} \wedge \mathit{HandModeAvailable}))$ \\
-\midrule
-REQ-2 & ISO 13850, 4.1.5 & if !eStopPermissionOk, safetyController shall at the next timepoint satisfy (!AutoModeAvailable \& !HandModeAvailable) & $\G(\neg \mathit{eStopPermissionOk} \rightarrow \X(\neg \mathit{AutoModeAvailable} \wedge \neg \mathit{HandModeAvailable}))$ \\
-\midrule
-REQ-3 & ISO 13850, 4.1.5 & if (emergency\_stop\_button \& resetButton), safetyController shall at the next timepoint satisfy eStopPermissionOk & $\G((\mathit{emergency\_stop\_button} \wedge \mathit{resetButton}) \rightarrow \X\,\mathit{eStopPermissionOk})$ \\
-\midrule
-REQ-4 & ISO 13850, 4.1.1 & if !emergency\_stop\_button, safetyController shall at the next timepoint satisfy !eStopPermissionOk & $\G(\neg \mathit{emergency\_stop\_button} \rightarrow \X\,\neg \mathit{eStopPermissionOk})$ \\
-\midrule
-REQ-5 & ISO 13850, 4.1.5 & if (eStopPermissionOk \& !startButton), safetyController shall at the next timepoint satisfy !continueRunning & $\G((\mathit{eStopPermissionOk} \wedge \neg \mathit{startButton}) \rightarrow \X\,\neg \mathit{continueRunning})$ \\
-\midrule
-REQ-6 & ISO 13850, 4.1.5 & if (eStopPermissionOk \& startButton), safetyController shall at the next timepoint satisfy continueRunning & $\G((\mathit{eStopPermissionOk} \wedge \mathit{startButton}) \rightarrow \X\,\mathit{continueRunning})$ \\
-\bottomrule
-\end{tabular}
-\end{table*}
-
-\subsection{Consistency Checking and Traceability}
-\label{sec:fret_consistency}
-FRET's built-in analysis was applied to the six requirements. All six requirements passed: no conflicts, no circular dependencies, and no vacuous specifications were found, indicating no internal contradictions within the formalized requirement set. We note -- and this is important for interpreting the results of Section~\ref{sec:nusmv} -- that FRET's consistency analysis operates on the \emph{conjunction} of the loaded requirements: the requirement set is consistent if the conjunction of the generated LTL formulas is satisfiable. Consistency in this sense guarantees the existence of \emph{some} trace satisfying all requirements simultaneously; it does not guarantee that every reachable behavior of a system implementing the requirements is safe, nor does it evaluate invariants that have not been stated as requirements. The full traceability from ISO clause through FRETish to LTL, verification tool, and hardware measurement is shown in Table~\ref{tab:traceabilityMatrix}.
-
-\begin{table*}[t]
-\centering
-\caption{Requirements Traceability (ISO $\rightarrow$ FRETish $\rightarrow$ LTL/NuSMV $\rightarrow$ UPPAAL $\rightarrow$ HIL)}
-\label{tab:traceabilityMatrix}
-\small
+\footnotesize
 \setlength{\tabcolsep}{4pt}
-\begin{tabular}{P{0.28\textwidth} P{0.08\textwidth} P{0.42\textwidth} P{0.12\textwidth}}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.30\textwidth} l >{\raggedright\arraybackslash}p{0.30\textwidth} l}
 \toprule
-\textbf{Normative intent (ISO)} & \textbf{ID} & \textbf{Formal property (LTL / invariant)} & \textbf{Verified by} \\
+\textbf{Variable} & \textbf{Role} & \textbf{Meaning} & \textbf{Source} \\
 \midrule
-Emergency stop overrides operation (permission removed on E-stop) & REQ-4 & $\G(\neg \mathit{emergency\_stop\_button} \rightarrow \X(\neg \mathit{eStopPermissionOk}))$ & NuSMV \\
-Latching / reset grants permission under safe condition & REQ-3 & $\G((\mathit{emergency\_stop\_button} \land \mathit{resetButton}) \rightarrow \X(\mathit{eStopPermissionOk}))$ & NuSMV \\
-Modes enabled only with permission & REQ-1 & $\G(\mathit{eStopPermissionOk} \rightarrow \X(\mathit{AutoModeAvailable} \land \mathit{HandModeAvailable}))$ & NuSMV \\
-Modes disabled without permission & REQ-2 & $\G(\neg \mathit{eStopPermissionOk} \rightarrow \X(\neg \mathit{AutoModeAvailable} \land \neg \mathit{HandModeAvailable}))$ & NuSMV \\
-No motion without explicit start (even with permission) & REQ-5 & $\G((\mathit{eStopPermissionOk} \land \neg \mathit{startButton}) \rightarrow \X(\neg \mathit{continueRunning}))$ & NuSMV \\
-Motion allowed only with permission and start & REQ-6 & $\G((\mathit{eStopPermissionOk} \land \mathit{startButton}) \rightarrow \X(\mathit{continueRunning}))$ & NuSMV \\
-Defense-in-depth invariant: never run without permission & SAFETY-1 & $\G(\mathit{continueRunning} \rightarrow \mathit{eStopPermissionOk})$ & FRET (realizability), NuSMV \\
-Direct E-stop-to-motion coupling (refinement) & REQ-7 & guarded transition: $\neg \mathit{emergency\_stop\_button} \Rightarrow \mathit{continueRunning} := \mathrm{false}$ & NuSMV, UPPAAL, HIL \\
-Response time: motion disabled within 100 ms after E-stop & RT-1 & UPPAAL time-bounded response query; HIL latency measurement & UPPAAL, HIL \\
-\bottomrule
-\end{tabular}
-\end{table*}
-
-\subsection{Satisfiability Versus Realizability: An Empirical Boundary Study}
-\label{sec:fret_boundary}
-A natural question -- raised by the results of Section~\ref{sec:nusmv} -- is whether the hazard exposed by behavioral model checking could have been detected at the requirements level, had the analysis been set up differently. To answer this precisely, we performed a controlled experiment with FRET's analyses on three formulations of the requirement set:
-
-\begin{enumerate}
-\item \textbf{RS-6:} the original six requirements (Table~\ref{tab:fretishLTL});
-\item \textbf{RS-7:} the six requirements plus SAFETY-1, \\ $\G(\mathit{continueRunning} \rightarrow \mathit{eStopPermissionOk})$, stated explicitly as a seventh requirement;
-\item \textbf{RS-7$'$:} as RS-7, but with input variables (\textit{emergency\_stop\_button}, \textit{resetButton}, \textit{startButton}) declared as environment-controlled and output variables as controller-controlled, enabling realizability analysis;
-\item \textbf{RS-7$''$:} the repaired set -- REQ-1--REQ-5, REQ-6$'$ (Eq.~\eqref{eq:req6prime}), REQ-7, and SAFETY-1 -- with the same input/output partition as RS-7$'$.
-\end{enumerate}
-
-For each formulation we ran (a) satisfiability-based consistency checking and (b) realizability checking using kind2 backend (FRET 3.0).
-
-\smallskip\noindent\textbf{Results.} RS-6 returned REALIZABLE (consistency: SAT, time 0.36 sec); RS-7 also returned REALIZABLE (consistency: SAT, time 0.659 sec), revealing that FRET's kind2 backend cannot expose the conflict despite SAFETY-1 being explicit, demonstrating that FRET's temporal logic formulation operates under semantics that mask the intra-cycle causality gap visible to free-input realizability games.
-
-\smallskip\noindent\textbf{Interpretation.} The experiment delineates the detection boundary at Layer~1. Satisfiability-based consistency checking cannot expose the permissive window even when violated invariants are stated explicitly, as satisfiability quantifies existentially over traces. Realizability analysis can expose it, but only when the violated invariant has been stated and the input/output partition declared. Behavioral model checking (Section~\ref{sec:nusmv}), by contrast, produces concrete counterexamples without requiring the hazard be anticipated, at the cost of committing to an execution model.
-
-\subsection{Limits of Layer-1 Analysis}
-While FRET successfully formalized the requirements and verified their consistency, Layer-1 analysis has inherent boundaries that are not tool-specific:
-\begin{itemize}
-\item \textbf{No execution semantics.} Requirements-level analysis does not commit to a synchronous update model and therefore cannot reason about intra-cycle effects of a concrete implementation.
-\item \textbf{No timing analysis.} Physical real-time constraints (FR-6) cannot be verified.
-\item \textbf{Interpretation is assumed correct.} No analysis can verify that the FRETish statements faithfully capture the ISO intent.
-\item \textbf{Invariants must be anticipated.} As shown in Section~\ref{sec:fret_boundary}, realizability can expose the permissive window only if the corresponding invariant has been explicitly stated.
-\end{itemize}
-These boundaries motivate the next stage: behavioral verification with NuSMV.
-
-\section{Layer 2: Behavioral Reachability Analysis with NuSMV}
-\label{sec:nusmv}
-
-The second semantic layer asks whether the \emph{composed} system -- all requirements executing together under synchronous update semantics -- can reach a state that violates a safety invariant. We instantiate this analysis using NuSMV~\cite{Cimatti2002NuSMV}, a symbolic model checker for LTL over finite-state models.
-
-\subsection{Model Construction and Initial Verification}
-The six LTL requirements from FRET were translated into a NuSMV finite-state model in which each output variable is assigned in the \texttt{next()} style directly mirroring the corresponding requirement, and input variables are unconstrained. Listing~\ref{list:originalNuSMVmodel} shows the transition logic for the two variables central to the analysis; the complete model is available in the accompanying artifact (Section~\ref{sec:artifact}).
-
-\begin{lstlisting}[
-  style=nusmv,
-  caption={Original NuSMV transition logic (excerpt): permission and motion. Both variables are updated synchronously; \texttt{continueRunning} is guarded by the \emph{current} value of \texttt{eStopPermissionOk}.},
-  label={list:originalNuSMVmodel}
-]
-next(eStopPermissionOk) := case
-  !emergency_stop_button : FALSE;
-  emergency_stop_button & resetButton
-                         : TRUE;
-  TRUE                   : eStopPermissionOk;
-esac;
-
-next(continueRunning) := case
-  eStopPermissionOk & startButton  : TRUE;
-  eStopPermissionOk & !startButton : FALSE;
-  !eStopPermissionOk               : FALSE;
-  TRUE                             : continueRunning;
-esac;
-\end{lstlisting}
-
-Listing~\ref{list:originalNuSMVmodel} faithfully encodes the six functional requirements in NuSMV's synchronous update semantics, with motion output computed from the previous scan's permission state, reproducing the latch-commit discipline of Layer 2 model.
-
-The requirements were encoded as LTL specifications and verified using NuSMV~2.6.0. As shown in Table~\ref{tab:InitialVerificationNuSMV}, all six functional requirements passed, but an additional safety invariant failed.
-
-\begin{table}[t]
-\centering
-\caption{NuSMV Initial Verification Results}
-\label{tab:InitialVerificationNuSMV}
-\small
-\begin{tabular}{lll}
-\toprule
-\textbf{Property} & \textbf{Result} & \textbf{Time (ms)}\\
-\midrule
-REQ-1: Mode grant & PASS & 42 \\
-REQ-2: Mode deny & PASS & 38 \\
-REQ-3: Reset grants permission & PASS & 45 \\
-REQ-4: E-stop denies permission & PASS & 40 \\
-REQ-5: No run without start & PASS & 43 \\
-REQ-6: Run with permission and start & PASS & 41 \\
-SAFETY-1: Running requires permission & FAIL & 38 \\
+\texttt{emergency\_stop\_button} & input & true = not pressed (active-low) & ISO 13850, 4.1.1 \\
+\texttt{resetButton} & input & true = reset pressed & ISO 13850, 4.1.5 \\
+\texttt{startButton} & input & true = start pressed (short press) & ISO 13850, 4.1.5 \\
+\texttt{eStopPermissionOk} & output & true = the vehicle may operate & derived \\
+\texttt{AutoModeAvailable}, \texttt{HandModeAvailable} & output & operating modes enabled & ISO 3691-4 \\
+\texttt{continueRunning} & output & true = the drives may move & derived \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsection{The One-Cycle Permissive Window}
+% =====================================================================
+\section{The Pipeline}
+\label{sec:methodology}
+
+Fig.~\ref{fig:pipeline} shows the pipeline. The concerns of Section~\ref{sec:estop_iso} are written as FRETish requirements (Layer~1), turned into a NuSMV model (Layer~2), and modeled with time in UPPAAL (Layer~3). Both designs finally run side by side on a PLC (Layer~4). Every property is linked to a clause of the standard or to a named design decision (Tables~\ref{tab:fretishLTL} and~\ref{tab:nusmv}).
+
+\textbf{Writing the requirements.} The first step, from a sentence of the standard to a FRETish requirement, can be done in two ways. In this article, an engineer writes the requirements by hand. Alternatively, the translator of our companion study~\cite{MIDI} proposes interpretations of a sentence and accepts one only if it passes explicit checks; otherwise it sends the sentence to a human together with the competing interpretations. Both ways produce the same FRETish requirements, so the later layers do not depend on which was used. The step matters because a mistake made here is silent: it produces a valid requirement with a different meaning, and all later layers then check that requirement as if it were correct (Section~\ref{sec:keywords}).
+
+\textbf{What the translation step prevents.} The translator of~\cite{MIDI} does not make a requirement correct. It prevents a wrong requirement from entering the pipeline unnoticed. Each of its checks targets one kind of mistake, and every refusal comes with a reason that a reviewer can read:
+\begin{itemize}
+\item \emph{Unknown signals.} A sentence that names a signal missing from the domain model (for example ``motion'' instead of \texttt{continueRunning}) is rejected, instead of being matched to the closest variable.
+\item \emph{Requirements on inputs.} A response that constrains an input, such as the stop button, is rejected: a controller cannot set its own inputs, so such a requirement could never be met.
+\item \emph{Unsupported patterns.} Counting, deadlines, and other constructs that the supported FRETish templates cannot express are rejected rather than approximated by a template that means something else.
+\item \emph{Ambiguous timing.} A sentence with ``immediately'' fits both the same-step and the next-step template, so it goes to a human with both readings. This is exactly the choice behind the permissive successor. The sentence ``The motion shall stop immediately when permission is absent'' from the test set of~\cite{MIDI} can be read as SAFETY-1 or as REQ-8, and Section~\ref{sec:fret_boundary} shows that only the first reading lets realizability checking find the problem.
+\item \emph{Disagreeing interpretations.} If repeated proposals for the same sentence disagree, for example on whether a button is pressed or released, the sentence goes to review instead of to a majority vote.
+\end{itemize}
+In the evaluation of~\cite{MIDI}, no wrong formalization passed these checks, for any of the three proposers that were tested. Without them, each of these mistakes would reach Layers~1--4 as a valid requirement: a wrong polarity changes what NuSMV verifies, the next-step reading hides the window from realizability checking, and \emph{when} instead of \emph{whenever} weakens the requirement. The step cannot prevent a mistake that every proposal makes in the same way, an error in the domain model, or a misreading of the standard by the person who resolves a review. These remain the responsibility of the reviewer and of the later layers.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{graph_ltl_trimmed.PNG}
+\caption{The four-layer pipeline, with links from the clauses of the standard through FRET, NuSMV, and UPPAAL to the PLC, and the refinement loop driven by counterexamples.}
+\label{fig:pipeline}
+\end{figure}
+
+% =====================================================================
+\section{Layer 1: Requirements in FRET}
+\label{sec:fret}
+
+\subsection{The Requirements}
+\label{sec:formalization}
+
+Table~\ref{tab:fretishLTL} lists the seven controller requirements with their source, their FRETish text, and the LTL generated by FRET. They describe a controller derived from the standard, not a word-for-word copy of it. Two of them deserve a comment. REQ-6 says that a start command with permission starts motion. It is a design decision: ISO~13850 never requires a controller to start motion. REQ-8 says that motion stops one step after permission is lost. It is the safety concern written in the same ``at the next timepoint'' form as the other requirements. Both become important below.
+
+\begin{table}[tbp]
+\centering
+\caption{Controller requirements: source, FRETish text, and the LTL generated by FRET.}
+\label{tab:fretishLTL}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.06\textwidth}
+                >{\raggedright\arraybackslash}p{0.20\textwidth}
+                >{\raggedright\arraybackslash}p{0.36\textwidth}
+                >{\raggedright\arraybackslash}p{0.33\textwidth}}
+\toprule
+\textbf{ID} & \textbf{Source} & \textbf{FRETish} & \textbf{Generated LTL} \\
+\addlinespace[2pt]
+REQ-1 & Modes follow permission (ISO 3691-4, 4.8.1) & whenever eStopPermissionOk, safetyController shall at the next timepoint satisfy (AutoModeAvailable \& HandModeAvailable) & $G(\mathit{eStopPermissionOk} \rightarrow X(\mathit{AutoModeAvailable} \wedge \mathit{HandModeAvailable}))$ \\
+\addlinespace[2pt]
+REQ-2 & No modes without permission (ISO 13850, 4.1.5) & whenever !eStopPermissionOk, safetyController shall at the next timepoint satisfy (!AutoModeAvailable \& !HandModeAvailable) & $G(\neg\mathit{eStopPermissionOk} \rightarrow X(\neg\mathit{AutoModeAvailable} \wedge \neg\mathit{HandModeAvailable}))$ \\
+\addlinespace[2pt]
+REQ-3 & Reset restores permission only with the stop released (ISO 13850, 4.1.5) & whenever (emergency\_stop\_button \& resetButton), safetyController shall at the next timepoint satisfy eStopPermissionOk & $G((\mathit{emergency\_stop\_button} \wedge \mathit{resetButton}) \rightarrow X\,\mathit{eStopPermissionOk})$ \\
+\addlinespace[2pt]
+REQ-4 & Stop withdraws permission (ISO 13850, 4.1.1) & whenever !emergency\_stop\_button, safetyController shall at the next timepoint satisfy !eStopPermissionOk & $G(\neg\mathit{emergency\_stop\_button} \rightarrow X\,\neg\mathit{eStopPermissionOk})$ \\
+\addlinespace[2pt]
+REQ-5 & No motion without a start command; reset does not restart (ISO 13850, 4.1.5) & whenever (!continueRunning \& !(eStopPermissionOk \& startButton)), safetyController shall at the next timepoint satisfy !continueRunning & $G((\neg\mathit{continueRunning} \wedge \neg(\mathit{eStopPermissionOk} \wedge \mathit{startButton})) \rightarrow X\,\neg\mathit{continueRunning})$ \\
+\addlinespace[2pt]
+REQ-6 & Start policy (design decision) & whenever (eStopPermissionOk \& startButton), safetyController shall at the next timepoint satisfy continueRunning & $G((\mathit{eStopPermissionOk} \wedge \mathit{startButton}) \rightarrow X\,\mathit{continueRunning})$ \\
+\addlinespace[2pt]
+REQ-8 & Motion stops after permission is lost (derived) & whenever !eStopPermissionOk, safetyController shall at the next timepoint satisfy !continueRunning & $G(\neg\mathit{eStopPermissionOk} \rightarrow X\,\neg\mathit{continueRunning})$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Two Silent Choices When Writing FRETish}
+\label{sec:keywords}
+
+Two choices made while writing FRETish change the meaning of a requirement without any warning. The first is the word that introduces the condition. With \emph{whenever}, FRET reads the condition as one that holds over time and generates $G(C \rightarrow X R)$: the response is required at every step at which $C$ holds. With \emph{if}, \emph{when}, or \emph{upon}, FRET reads the condition as an event: the response is required only after $C$ becomes true~\cite{FRETsem}, which is a weaker requirement. In the English of a standard these words look interchangeable. All requirements in Table~\ref{tab:fretishLTL} therefore use \emph{whenever}. For the analyses below the choice happens not to change any result (we checked both), but the requirements that the later layers check are different. The second choice is the step of the response: \emph{immediately} gives $G(C \rightarrow R)$, \emph{at the next timepoint} gives $G(C \rightarrow X R)$. As Section~\ref{sec:nusmv} shows, the permissive successor comes from exactly this choice. The translator of~\cite{MIDI} treats both choices as ambiguities and sends them to a human instead of picking one by default.
+
+\subsection{Consistency and Realizability}
+\label{sec:fret_boundary}
+
+We checked four requirement sets in FRET, with the three buttons declared as inputs and the four other variables as outputs (Table~\ref{tab:fret_results}). All four sets are consistent: each has at least one behavior that satisfies all its requirements. Consistency therefore never shows a problem here, because it only asks whether \emph{some} behavior exists. Realizability asks whether a controller can cope with \emph{every} behavior of the buttons, and it gives a more interesting picture.
+
+\begin{table}[tbp]
+\centering
+\caption{Realizability in FRET. All four sets are consistent. The conflict is the minimal set of requirements that FRET reports when a set is not realizable.}
+\label{tab:fret_results}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{l >{\raggedright\arraybackslash}p{0.30\textwidth} l r >{\raggedright\arraybackslash}p{0.20\textwidth}}
+\toprule
+\textbf{Set} & \textbf{Requirements} & \textbf{Result} & \textbf{Time} & \textbf{Conflict} \\
+\midrule
+RS & REQ-1--REQ-6, REQ-8 & realizable & 0.31~s & -- \\
+RS-S & REQ-1--REQ-6, SAFETY-1 & \textbf{not realizable} & 0.65~s & REQ-3, REQ-4, REQ-6, SAFETY-1 \\
+RS-R & REQ-1--REQ-5, REQ-6$'$, REQ-7, REQ-8, SAFETY-1 & realizable & 0.35~s & -- \\
+RS-R$'$ & as RS-R, but REQ-7 ``immediately'' & \textbf{not realizable} & 0.61~s & REQ-3, REQ-6$'$, REQ-7 \\
+\bottomrule
+\multicolumn{5}{>{\raggedright\arraybackslash}p{0.92\textwidth}}{\footnotesize SAFETY-1: $G(\mathit{continueRunning} \rightarrow \mathit{eStopPermissionOk})$. REQ-6$'$ and REQ-7 are introduced in Section~\ref{sec:resolution}. FRET~3.0 with kind2~v0.8.3. All results, including the conflicts, agree with an exhaustive check of all $2^7$ variable assignments (artifact). Adding REQ-8 to RS-S does not change its result.} \\
+\end{tabular}
+\end{table}
+
+\textbf{The original set.} RS is realizable. This is correct: the controller of Listing~\ref{list:originalNuSMVmodel} satisfies it. Note, however, that RS already contains the safety concern, written as REQ-8 in the same form as the other requirements: ``when permission is lost, motion stops at the next step''. This requirement is satisfied by exactly the behaviors that the designer wants to exclude, namely those in which motion continues for one step after permission is gone. Writing the safety concern in the usual template therefore builds the one-step delay into the requirement itself, and no check can complain about it.
+
+\textbf{The safety rule as an invariant.} The designer's intention is stronger: motion should \emph{never} be allowed without permission. Written as an invariant, this is SAFETY-1, $G(\mathit{continueRunning} \rightarrow \mathit{eStopPermissionOk})$. With SAFETY-1, the set RS-S is not realizable, and FRET names the conflict: REQ-3, REQ-4, REQ-6, and SAFETY-1. The environment first releases the stop and presses reset, so REQ-3 forces the controller to grant permission. Then it presses the stop while also pressing start. REQ-4 now demands that permission be withdrawn at the next step, REQ-6 demands motion at the next step, and SAFETY-1 forbids motion without permission. No controller can satisfy all three. Proposition~\ref{thm:gap} in Section~\ref{sec:formal} states this in general.
+
+\textbf{The corrected set.} RS-R, the set after the correction of Section~\ref{sec:resolution}, is realizable again. The correction works only if REQ-7 is written ``at the next timepoint''. Written ``immediately'' (RS-R$'$), it conflicts with REQ-3 and REQ-6$'$, because the operator can press the stop in the very step after a start command. A run with all requirements together also reports the conflict REQ-3, REQ-6, REQ-7: adding REQ-7 without changing REQ-6 is itself contradictory.
+
+\textbf{What Layer~1 can and cannot see.} Layer~1 finds the problem only if three things hold: the designer has anticipated the safety rule, written it as an invariant rather than in the ``next step'' form, and declared which variables are inputs. In the ``next step'' form (REQ-8) it is invisible. Layer~1 also has no notion of time and no model of how the controller executes, and it cannot check that a FRETish requirement says what the standard means.
+
+% =====================================================================
+\section{Layer 2: Behavior in NuSMV}
+\label{sec:nusmv}
+
+\subsection{Model and Counterexample}
 \label{sec:window}
-While all six functional requirements passed verification, the safety invariant SAFETY-1 -- that the AGV shall never run without permission, $\G(\mathit{continueRunning} \rightarrow \mathit{eStopPermissionOk})$ -- failed. NuSMV produced the following counterexample trace (abbreviated; the full trace is included in the artifact):
 
-\noindent
-State 1.3: emergency\_stop\_button = FALSE (pressed), eStopPermissionOk = TRUE (still has permission) \\
-State 1.4: eStopPermissionOk = FALSE (correctly denied), continueRunning = TRUE (\textbf{still running -- violation}) \\
-State 1.5: continueRunning = FALSE (stopped)
+The seven requirements were written as a NuSMV model. Each output is computed from the current state, as the requirements prescribe, and the inputs can take any value at any step. Listing~\ref{list:originalNuSMVmodel} shows the two outputs that matter; the full model is in the artifact. One NuSMV transition is one PLC scan: the inputs of state $t$ are read at the start of the scan, and the outputs of state $t+1$ are written at its end.
 
-\noindent
-In State~1.4 the AGV is running while permission has been revoked. This constitutes a \emph{one-cycle permissive window}: a window of exactly one execution cycle in which the system has registered the emergency condition but has not yet inhibited motion.
+\begin{lstlisting}[
+  style=nusmv,
+  caption={Original controller (excerpt). Both outputs are computed from the \emph{current} state; motion therefore still sees the old permission.},
+  label={list:originalNuSMVmodel}
+]
+next(eStopPermissionOk) := case
+  !emergency_stop_button              : FALSE;  -- REQ-4
+  emergency_stop_button & resetButton : TRUE;   -- REQ-3
+  TRUE                                : eStopPermissionOk;
+esac;
+next(continueRunning) := case
+  eStopPermissionOk & startButton : TRUE;   -- REQ-6
+  !eStopPermissionOk              : FALSE;  -- REQ-8
+  TRUE                            : continueRunning;  -- motion held
+esac;
+\end{lstlisting}
 
-\smallskip\noindent\textbf{Practical significance.} On a PLC scanning at 10~ms, the window adds one scan cycle -- 10~ms -- to the emergency stop response latency. At typical AGV operating speeds of 1--2~m/s, this corresponds to 10--20~mm of additional travel. We emphasize what this does and does not mean for standards compliance. FR-6 (derived from ISO~13850 Category~0) requires activation within 100~ms; a single additional scan cycle does not, by itself, violate this bound, and we do not claim otherwise. The significance is threefold. First, the logic-level latency is only one component of the end-to-end stop chain (input filtering, contactor drop-out, brake engagement, drive ramp-down); a response-time budget must account for every component, and an unnoticed extra cycle silently consumes part of that budget. Second, the window is \emph{systematic}: it occurs on every emergency stop activation, not as a rare edge case, so it shifts the entire latency distribution rather than its tail. Third, and most importantly for this article, the window is a \emph{specification-level} artifact: it exists in any implementation that faithfully realizes the six requirements, and it is invisible to the analyses of Layer~1 under the conditions established in Section~\ref{sec:fret_boundary}. We therefore treat SAFETY-1 not as an ISO-mandated requirement but as a defense-in-depth design invariant whose violation reveals a gap between the stated requirements and the designer's intent.
+NuSMV~2.6.0 confirmed all seven requirements. SAFETY-1, however, failed, with the following counterexample (from the output of NuSMV, shortened):
 
-\subsection{Formal Characterization}
+\smallskip
+\noindent State~1.2: stop released, reset pressed.\\
+State~1.3: \texttt{eStopPermissionOk} = true; the stop and start are pressed.\\
+State~1.4: \texttt{eStopPermissionOk} = false, \texttt{continueRunning} = \textbf{true} (violation).\\
+State~1.5: \texttt{continueRunning} = false.
+\smallskip
+
+In State~1.4 the permission is already withdrawn, but motion is still allowed. This lasts exactly one step. On a PLC with a 10~ms scan it adds 10~ms, about 15~mm of travel at 1.5~m/s, which does not exceed the 100~ms of FR-6. The controller holds motion while permission is granted, so the window occurs on every emergency stop during operation, not only in a rare corner case. And it follows from the requirements, so every faithful implementation inherits it. SAFETY-1 is a design rule, not a requirement of the standard; its violation shows a gap between the written requirements and what the designer meant.
+
+\subsection{Why It Happens}
 \label{sec:formal}
-We now characterize the conditions under which the permissive window necessarily arises. The characterization is stated over a synchronous transition system with unconstrained inputs; both assumptions are made explicit, since the phenomenon depends on them.
+
+The counterexample is an instance of a general pattern. We state it with two assumptions.
 
 \begin{assumption}[Synchronous updates]
 \label{ass:sync}
-$M=(S,S_0,R,L)$ is a finite transition system over a set of Boolean variables $V = I \uplus O$ partitioned into inputs $I$ and outputs $O$. A state is a valuation of $V$. In every transition $(s,s') \in R$, all output variables are updated simultaneously as functions of $s$ only; no intra-step ordering among output updates is imposed.
+The controller is a finite transition system over Boolean inputs and outputs. In every transition, all outputs are computed from the current state at the same time, as in a PLC scan.
 \end{assumption}
 
 \begin{assumption}[Free inputs]
 \label{ass:inputs}
-Inputs are unconstrained: for every reachable state $s$ and every valuation $\iota$ of $I$, there exists a successor state $s'$ with $(s,s') \in R$ whose input valuation is $\iota$-consistent with the update semantics of Assumption~\ref{ass:sync}; i.e., the environment may choose any input valuation at any step.
+The environment can choose the inputs freely. In particular, nothing prevents a step in which start is pressed and the stop is pressed while permission is granted.
 \end{assumption}
+
+For an emergency stop, Assumption~\ref{ass:inputs} must hold: excluding a stop during operation would assume the hazard away.
 
 \begin{definition}[Suppression pair]
 \label{def:pair}
-Let $e \in I$ be an input (the \emph{cause}), $p \in O$ an output (the \emph{mediating permission}), $q \in I$ an input, and $c \in O$ an output (the \emph{effect}). A specification set $\Phi$ contains a \emph{next-state suppression pair} for $(e,p,c)$ if it contains
-\begin{align}
-\varphi_{\mathrm{rev}} &= \G(\neg e \rightarrow \X\,\neg p), \label{eq:rev}\\
-\varphi_{\mathrm{est}} &= \G((p \wedge q) \rightarrow \X\,c). \label{eq:est}
-\end{align}
-The \emph{intended invariant} is $\varphi_{\mathrm{safe}} = \G(c \rightarrow p)$.
+Let $e$ and $q$ be inputs and $p$ and $c$ outputs. A requirement set contains a \emph{suppression pair} for $(e,p,q,c)$ if it contains $G(\neg e \rightarrow X\neg p)$ (``when $e$ is false, $p$ is false at the next step'') and $G((p \wedge q) \rightarrow X c)$ (``when $p$ and $q$ hold, $c$ holds at the next step''). The intended rule is $G(c \rightarrow p)$: $c$ never holds without $p$.
 \end{definition}
 
-In the case study, $e$ is \textit{emergency\_stop\_button}, $p$ is \textit{eStopPermissionOk}, $q$ is \textit{startButton}, $c$ is \textit{continueRunning}, \eqref{eq:rev} is REQ-4, \eqref{eq:est} is REQ-6, and $\varphi_{\mathrm{safe}}$ is SAFETY-1.
+In the case study, $e$ is the stop button, $p$ the permission, $q$ the start button, and $c$ the motion output; the two requirements are REQ-4 and REQ-6, and the intended rule is SAFETY-1.
 
-\begin{theorem}[One-cycle permissive window]
+\begin{proposition}[One-step permissive successor]
 \label{thm:gap}
-Let $M$ satisfy Assumptions~\ref{ass:sync} and~\ref{ass:inputs}, let $M \models \Phi$, and let $\Phi$ contain a next-state suppression pair for $(e,p,c)$ per Definition~\ref{def:pair}. If some reachable state of $M$ satisfies $p$, then some reachable state of $M$ satisfies $c \wedge \neg p$; hence $M \not\models \varphi_{\mathrm{safe}}$.
-\end{theorem}
+Let a controller satisfy a requirement set that contains a suppression pair for $(e,p,q,c)$. If the controller reaches a step in which $p$ and $q$ hold and $e$ is false, then in the next step $c$ holds and $p$ does not. The controller therefore violates $G(c \rightarrow p)$.
+\end{proposition}
 
 \begin{proof}
-Let $s_i$ be a reachable state satisfying $p$. By Assumption~\ref{ass:inputs}, the state $s_i'$ agreeing with $s_i$ on all outputs but with input valuation $q = \mathrm{true}$, $e = \mathrm{false}$ is also reachable (inputs are chosen freely by the environment at step $i$; if $s_i$ already has this input valuation, take $s_i' = s_i$). In $s_i'$ both antecedents hold: $p \wedge q$ (for $\varphi_{\mathrm{est}}$) and $\neg e$ (for $\varphi_{\mathrm{rev}}$). Since $M \models \Phi$, every successor $s_{i+1}$ of $s_i'$ satisfies $c$ (by \eqref{eq:est}) and $\neg p$ (by \eqref{eq:rev}). By Assumption~\ref{ass:sync}, both updates occur in the same transition, with no intra-step ordering that could suppress $c$ in response to the revocation of $p$. Hence $s_{i+1} \models c \wedge \neg p$, and $s_{i+1}$ is reachable. Therefore $M \not\models \G(c \rightarrow p)$.
+At such a step the conditions of both requirements hold. The first requires $\neg p$ at the next step, the second requires $c$. Hence the next step has $c \wedge \neg p$, which violates $G(c \rightarrow p)$.
 \end{proof}
 
-Two remarks are in order. First, Assumption~\ref{ass:inputs} is essential: if the environment cannot drive $\neg e$ while $p \wedge q$ holds -- for instance, if $e$ is constant along all reachable traces -- the antecedents of \eqref{eq:rev} and \eqref{eq:est} never coincide and $\varphi_{\mathrm{safe}}$ may hold vacuously. The theorem therefore does not apply to systems whose input assumptions exclude the triggering scenario; conversely, for safety inputs such as an emergency stop button, excluding the triggering scenario by assumption would itself be a specification error. Second, the theorem identifies the window as a property of the \emph{encoding}, not of the tools: it vanishes under alternative encodings, e.g., replacing \eqref{eq:rev}--\eqref{eq:est} by the invariant $\G(\neg e \rightarrow \neg c)$ or by a guarded transition that assigns $c := \mathrm{false}$ in the same step in which $e$ is read (the refinement REQ-7 below), or under execution models with intra-step causal ordering.
+The point is not the difficulty of the proof. The window belongs to the way the requirements are \emph{written}, not to a tool or a program. Each requirement says correctly what must happen at the next step, but nothing says that motion must stop \emph{because} permission was withdrawn, so both changes happen in the same step and the old permission still allows motion. It disappears if motion is linked directly to the stop button (Section~\ref{sec:resolution}). Under Assumption~\ref{ass:sync} one step is one scan, so the window lasts one scan: 5, 10, or 20~ms on a PLC configured with that scan time. The same pattern appears wherever an output must be switched off when a permission is withdrawn and both rules are written for the next step, for example in interlocks of safety PLCs.
 
-\subsubsection*{Scope of the Phenomenon}
-The permissive window is not specific to emergency stop systems or to AGVs. It arises whenever (i) a safety invariant requires an effect to be suppressed immediately upon a cause, (ii) the dependency is encoded through a mediating state variable using the next-state operator -- the natural encoding produced when translating normative statements of the form ``shall at the next timepoint satisfy'' -- and (iii) the execution model is synchronous, as in IEC~61131-3 scan-cycle execution, synchronous languages \cite{Esterel,Halbwachs}, and symbolic model checkers. In such settings the window is systematic (it occurs on every triggering event), invisible to satisfiability-based consistency analysis (Section~\ref{sec:fret_boundary}), and encoding-dependent. Domains sharing these three conditions include safety PLCs in industrial automation, reactive controllers in avionics (DO-178C), function monitors in automotive systems (ISO~26262), and state machines in medical devices (IEC~62304).
+\subsection{The Correction}
+\label{sec:resolution}
 
-\subsection{Semantic Root Cause and Resolution}
-The window arises from a mismatch between the representational abstraction and the execution semantics: \texttt{continueRunning} is computed from the \emph{current} value of \texttt{eStopPermissionOk}, but both variables update simultaneously within the same cycle. Each requirement individually specifies correct behavior ``at the next timepoint''; their composition, however, enforces no causal ordering \emph{within} a single cycle. Permission revocation and motion inhibition are temporally adjacent but not causally ordered within the same transition.
-
-To eliminate the window, a direct guard from the emergency stop input to the motion output was added, as shown in Listing~\ref{list:revisedNuSMVmodel}. This corresponds to a new requirement, REQ-7, absent from the original ISO-derived specification: the emergency stop input must inhibit motion in the same cycle in which it is read, bypassing the mediating permission state.
+To remove the window, we connected the stop button directly to the motion output (REQ-7, Listing~\ref{list:revisedNuSMVmodel}). The motion output is now switched off in the same scan in which the stop is read, together with the permission, instead of one scan later.
 
 \begin{lstlisting}[
   style=nusmv,
-  caption={Revised NuSMV transition logic for \texttt{continueRunning}: the first guard couples the E-stop input directly to motion inhibition (REQ-7).},
+  caption={Corrected motion output. The first line implements REQ-7, $G(\neg e \rightarrow X\neg c)$.},
   label={list:revisedNuSMVmodel}
 ]
 next(continueRunning) := case
-  !emergency_stop_button           : FALSE;
-  !eStopPermissionOk               : FALSE;
-  eStopPermissionOk & startButton  : TRUE;
-  eStopPermissionOk & !startButton : FALSE;
-  TRUE                             : continueRunning;
+  !emergency_stop_button          : FALSE;  -- REQ-7
+  !eStopPermissionOk              : FALSE;  -- REQ-8
+  eStopPermissionOk & startButton : TRUE;   -- REQ-6'
+  TRUE                            : continueRunning;
 esac;
 \end{lstlisting}
 
-The refinement is, however, \emph{not additive}: verifying the revised model against the original specifications reveals that REQ-6 as stated, $\G((\mathit{eStopPermissionOk} \wedge \mathit{startButton}) \rightarrow \X\,\mathit{continueRunning})$, now \emph{fails}. The counterexample is the state $\mathit{eStopPermissionOk} \wedge \mathit{startButton} \wedge \neg\mathit{emergency\_stop\_button}$ -- the operator presses the emergency stop in the very cycle in which permission and start are still asserted -- where REQ-6 obliges the controller to enable motion while REQ-7 (and SAFETY-1) oblige it to inhibit motion. The conflict is forced by the environment and is therefore not an artifact of our model: \emph{no} controller can satisfy REQ-6 together with SAFETY-1 under free inputs. This is the realizability conflict anticipated in Section~\ref{sec:fret_boundary}. The correct repair weakens REQ-6 to
+Adding REQ-7 is not enough on its own: with it, REQ-6 fails. NuSMV shows why. After a reset, the operator presses the stop while start is pressed and permission is granted. REQ-6 then requires motion at the next step, and REQ-7 forbids it. Because the operator can always do this, no controller can satisfy REQ-6 and SAFETY-1 together, which is also what FRET reports (Table~\ref{tab:fret_results}). We therefore weakened REQ-6 to
 \begin{equation}
 \label{eq:req6prime}
-\text{REQ-6}'\!:\; \G((e \wedge p \wedge q) \rightarrow \X\,c),
+\text{REQ-6}'\!:\; G((e \wedge p \wedge q) \rightarrow X c),
 \end{equation}
-in the notation of Definition~\ref{def:pair} ($e$: E-stop not asserted, $p$: permission, $q$: start, $c$: motion): motion is guaranteed upon a start command only while the emergency stop is not asserted. REQ-6$'$ is faithful to the normative intent of ISO~13850, which never obliges motion against an active emergency stop. With REQ-6 replaced by REQ-6$'$ and REQ-7 added, all properties pass (Table~\ref{tab:FinalVerificationResultsNuSMV}). The specification-level lesson is thereby sharpened: the original requirement set did not merely \emph{omit} a causal constraint -- one of its requirements actively \emph{contradicted} the intended safety invariant in a corner case that only composition under free inputs exposes.
+which requires motion after a start command only while the stop is released. This agrees with ISO~13850, which never requires motion while the stop is pressed. With REQ-6$'$ and REQ-7, all properties pass (Table~\ref{tab:nusmv}). The original requirements therefore did not only miss a rule: REQ-6 contradicted the designer's intention in a case that appears only when all requirements act together and the operator can press any button at any time.
 
-\begin{table}[t]
+\begin{table}[tbp]
 \centering
-\caption{NuSMV Final Verification Results}
-\label{tab:FinalVerificationResultsNuSMV}
-\small
-\begin{tabular}{lll}
+\caption{NuSMV results for the original and the corrected model (NuSMV~2.6.0). The source column completes the traceability of Table~\ref{tab:fretishLTL}.}
+\label{tab:nusmv}
+\footnotesize
+\begin{tabular}{l >{\raggedright\arraybackslash}p{0.33\textwidth} l c c}
 \toprule
-\textbf{Property} & \textbf{Result} & \textbf{Time (ms)}\\
+\textbf{Property} & \textbf{Formula / meaning} & \textbf{Source} & \textbf{Orig.} & \textbf{Corr.} \\
 \midrule
-REQ-1 through REQ-5 & PASS & 43 \\
-REQ-6 (original) & FAIL$^{\dagger}$ & 40 \\
-REQ-6$'$ (weakened, Eq.~\eqref{eq:req6prime}) & PASS & 42 \\
-REQ-7 (new): Direct E-stop $\rightarrow$ stop & PASS & 41 \\
-SAFETY-1: Running requires permission & PASS & 39 \\
-SAFETY-2: E-stop prevents running & PASS & 40 \\
-SAFETY-3: Latching behavior & PASS & 41 \\
-SAFETY-4: Modes synchronized & PASS & 42 \\
+REQ-1--REQ-5, REQ-8 & Table~\ref{tab:fretishLTL} & standard / derived & PASS & PASS \\
+REQ-6 & Table~\ref{tab:fretishLTL} & start policy & PASS & FAIL$^{\dagger}$ \\
+REQ-6$'$ & Eq.~\eqref{eq:req6prime} & correction & -- & PASS \\
+REQ-7 & $G(\neg e \rightarrow X\neg c)$ & correction & -- & PASS \\
+SAFETY-1 & $G(c \rightarrow p)$: no motion without permission & design rule & FAIL & PASS \\
+SAFETY-2 & $G((\neg p \wedge \neg(e \wedge r)) \rightarrow X\neg p)$: the emergency state is kept until reset & FR-2 & -- & PASS \\
+SAFETY-3 & $G(A \leftrightarrow H)$: the two modes switch together & design rule & -- & PASS \\
 \bottomrule
-\multicolumn{3}{p{0.9\columnwidth}}{$^{\dagger}$Expected: REQ-6 conflicts with SAFETY-1 under free inputs (Section~\ref{sec:fret_boundary}); the repair is REQ-6$'$.} \\
+\multicolumn{5}{>{\raggedright\arraybackslash}p{0.92\textwidth}}{\footnotesize $e$: stop button (true = released), $r$: reset, $p$: permission, $c$: motion, $A$, $H$: automatic and manual mode. $^{\dagger}$Expected: REQ-6 cannot hold together with REQ-7 and is replaced by REQ-6$'$. ``--'': not checked in the original model.} \\
 \end{tabular}
 \end{table}
 
-From a formal-methods perspective, the core lesson is that the specification was incomplete: while individual requirements were logically consistent, their composition permitted behavior contrary to the designer's intent because a causal constraint between variables had been left implicit. Behavioral verification surfaced this gap with a concrete counterexample and without requiring the invariant to be anticipated at the requirements level.
-
-\section{Layer 3: Time-Bounded Safety Analysis with UPPAAL}
+% =====================================================================
+\section{Layer 3: Timing in UPPAAL}
 \label{sec:uppaal}
-The third semantic layer concerns whether the system meets its real-time obligations under a concrete execution model. Behavioral correctness in abstract time (Layer~2) does not guarantee that physical deadlines are satisfied: a system may reach the correct state eventually while exceeding the 100~ms response bound of FR-6. We instantiate this analysis using UPPAAL~\cite{Behrmann2006UPPAAL}, which extends finite-state models with real-valued clocks, guards, and Timed Computation Tree Logic (TCTL) queries.
 
-\subsection{Timed Model Architecture}
-The UPPAAL model consists of five concurrent automata communicating via synchronization channels: a \textbf{SafetyController} (core emergency stop logic, 3~states), an \textbf{eStopButton}, a \textbf{ResetButton}, and a \textbf{StartButton} automaton (modeling operator actions), and a \textbf{Tick} automaton modeling the PLC scan cycle. This modular design separates controller logic from environment behavior and enables simulation of independent operator actions.
-
-Unlike NuSMV's implicit states, UPPAAL uses explicit locations (Fig.~\ref{fig:graphUPPAAL}). The controller has three states: \textbf{NO\_PERMISSION} (initial/emergency state -- all modes disabled, no motion permitted), \textbf{PERMISSION\_GRANTED} (operational after successful reset -- modes enabled, awaiting start command), and \textbf{RUNNING} (motion active, drives powered). This explicit separation of ``permission to operate'' from ``actually operating'', together with atomic transition updates, realizes REQ-7 by construction: every emergency transition sets \texttt{continueRunning = false} in the same atomic step as \texttt{eStopPermissionOk = false}.
-
-A deliberate modeling choice requires comment. The scan-cycle nature of PLC execution is modeled by the \textbf{Tick} automaton, which quantizes controller reactions to multiples of the scan period (2~ms per tick, hence at most 50~ticks within the 100~ms deadline). This tick quantization is a \emph{model} of the target platform's execution discipline -- the controller genuinely cannot react between scans -- and not an approximation introduced by UPPAAL: UPPAAL's verification over dense time via the standard zone/region construction is exact \cite{Behrmann2006UPPAAL}.
-
-\begin{figure*}[t]
-\centering
-\includegraphics[width=\textwidth]{graphUPPAAL.png}
-\caption{Three-state controller design in UPPAAL: finite state machine with states NO\_PERMISSION, PERMISSION\_GRANTED, and RUNNING, connected by transitions guarded by input predicates (e-stop, reset, start buttons).}
-\label{fig:graphUPPAAL}
-\end{figure*}
-
-\subsection{Verification of Time-Bounded Properties}
-The key transitions are shown in Table~\ref{tab:KeyTransitionsUPPAAL}. The queries, derived from the FRETish LTL requirements and supplemented with UPPAAL-specific properties, are presented in Table~\ref{tab:VerificationQueriesUPPAAL}. All 10~properties were successfully verified (verification time $<$1~s each; UPPAAL 4.1.26).
-
-\begin{table*}[t]
-\centering
-\caption{UPPAAL: Key Transitions}
-\label{tab:KeyTransitionsUPPAAL}
-\small
-\begin{tabular}{P{0.13\textwidth} P{0.13\textwidth} P{0.18\textwidth} P{0.05\textwidth} P{0.38\textwidth}}
-\toprule
-\textbf{From} & \textbf{To} & \textbf{Guard} & \textbf{Sync} & \textbf{Update}\\
-\midrule
-NO\_PERMISSION & PERMISSION\_ GRANTED & emergency\_stop\_button \&\& resetButton & tick? & eStopPermissionOk = true; AutoModeAvailable = true; HandModeAvailable = true; continueRunning = false;\\
-\midrule
-PERMISSION\_ GRANTED & RUNNING & emergency\_stop\_button \&\& startButton & tick? & continueRunning = true;\\
-\midrule
-RUNNING & NO\_PERMISSION & !emergency\_stop\_button & tick? & eStopPermissionOk = false; AutoModeAvailable = false; HandModeAvailable = false; continueRunning = false; c = 0;\\
-\midrule
-PERMISSION\_ GRANTED & NO\_PERMISSION & !emergency\_stop\_button & tick? & eStopPermissionOk = false; AutoModeAvailable = false; HandModeAvailable = false; continueRunning = false; c = 0;\\
-\bottomrule
-\end{tabular}
-\end{table*}
-
-\begin{table*}[t]
-\centering
-\caption{UPPAAL: Verification Queries}
-\label{tab:VerificationQueriesUPPAAL}
-\small
-\begin{tabular}{P{0.5\textwidth} P{0.35\textwidth} P{0.06\textwidth}}
-\toprule
-\textbf{Query} & \textbf{Meaning} & \textbf{Result} \\
-\midrule
-{\ttfamily A[] not deadlock} & System never reaches a deadlock state & PASS \\
-{\ttfamily E$<>$ C.PERMISSION\_GRANTED} & Operational state is reachable & PASS \\
-{\ttfamily E$<>$ C.RUNNING} & Operational motion state is reachable & PASS \\
-{\ttfamily A$<>$ C.NO\_PERMISSION} & System can always return to the safe state & PASS \\
-{\ttfamily A[] (!eStopPermissionOk imply !continueRunning)} & Motion is disabled without permission & PASS \\
-{\ttfamily A[] (continueRunning imply eStopPermissionOk)} & Running requires valid permission (SAFETY-1) & PASS \\
-{\ttfamily A[] (eStopPermissionOk imply (Auto \&\& Hand))} & REQ-1: Both modes enabled with permission & PASS \\
-{\ttfamily A[] (!eStopPermissionOk imply (!Auto \&\& !Hand))} & REQ-2: Both modes disabled without permission & PASS \\
-{\ttfamily A[] (AutoModeAvailable == HandModeAvailable)} & Operating modes are always synchronized & PASS \\
-{\ttfamily A[] (c $\leq$ C\_MAX)} & Timing constraint: response within 100 ms (RT-1) & PASS \\
-\bottomrule
-\end{tabular}
-\end{table*}
-
-UPPAAL's simulator was used to trace the emergency stop scenario shown in Scenario~\ref{list:scenarioUPPAAL} and visualized in Fig.~\ref{fig:UPPAALsimulator}. The trace reads top to bottom; each row is one state of the composed system, and the arrows in Scenario~\ref{list:scenarioUPPAAL} denote, on the right-hand side of a state, the operator action triggering the next transition ($\rightarrow$) and, on the left-hand side, the controller outputs established upon entering the state ($\leftarrow$). The emergency transition occurred within 1~tick (2~ms) of activation, with all outputs updated atomically and the state timer reset to~0.
-
-\begin{algorithm}[t]
-\floatname{algorithm}{Scenario}
-\caption{Emergency stop during operation}
-\label{list:scenarioUPPAAL}
-\begin{algorithmic}
-\STATE State 1: NO\_PERMISSION (initial, c=0) $\rightarrow$ operator presses reset
-\STATE State 2: PERMISSION\_GRANTED (c=1) $\rightarrow$ operator presses start
-\STATE State 3: RUNNING (c=2), AGV operating normally $\rightarrow$ operator presses emergency stop (c=10)
-\STATE State 4: NO\_PERMISSION (c=0, timer reset) $\leftarrow$ all drives stopped, permission denied, modes disabled
-\end{algorithmic}
-\end{algorithm}
+NuSMV counts steps, not milliseconds. To check a response time we built a timed model in UPPAAL, in which one time unit is 1~ms. It contains both designs side by side:
+\begin{itemize}
+\item a \textbf{Tick} automaton that emits a signal every 10~ms, so one tick is one PLC scan; at each tick both controllers read the inputs and update their outputs at once;
+\item the \textbf{corrected controller} (Variant~B) with three states, NO\_PERMISSION, PERMISSION\_GRANTED, and RUNNING (Fig.~\ref{fig:graphUPPAAL}); every transition into NO\_PERMISSION switches off permission and motion together, which is REQ-7;
+\item the \textbf{original controller} (Variant~A) with the same states plus STOPPING: after a stop it first switches off permission and switches off motion only at the next tick, as in Listing~\ref{list:originalNuSMVmodel};
+\item one automaton per button; the stop button signals each press, and, as real emergency-stop buttons do, it latches mechanically, so it stays pressed for longer than one scan (otherwise a very short press could be missed by the controller);
+\item two \textbf{observers}, one per variant. An observer is a small automaton whose only job is to measure: it resets its clock when the stop is pressed and stops measuring once motion is off.
+\end{itemize}
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.9\columnwidth]{sequenceUPPAAL.png}
-\caption{UPPAAL simulator trace of the emergency stop scenario showing the controller state progression (C -- controller, E -- emergency stop, R -- reset button, S -- start button, T -- tick). The trace confirms synchronous update semantics: upon E-stop activation the controller reaches NO\_PERMISSION within one tick, with all outputs (eStopPermissionOk, AutoModeAvailable, HandModeAvailable, continueRunning, clock) updated atomically.}
-\label{fig:UPPAALsimulator}
+\includegraphics[width=1\textwidth]{graphUPPAAL.png}
+\caption{The corrected controller in UPPAAL. Its transitions are taken at a tick and depend on the buttons.}
+\label{fig:graphUPPAAL}
 \end{figure}
 
+Table~\ref{tab:uppaal} lists the queries; each took less than 0.02~s. The corrected design satisfies SAFETY-1 and switches off motion at most 10~ms after the stop is pressed. The original design violates SAFETY-1 and needs up to 20~ms, so the 10~ms query fails and the 20~ms query holds. Both stay within the 100~ms of FR-6, and the difference is exactly one scan, as in NuSMV. These times count from the press of the button, including the wait for the next scan; the PLC measurement (Section~\ref{sec:hil}) counts from that scan.
 
-\section{Layer 3 Supplement: Software-in-the-Loop Oracle Validation}
-\label{sec:sil}
-
-To validate that the one-cycle permissive window identified in Layer~2 model checking corresponds to actual executable semantics, we implemented an offline software-in-the-loop oracle that executes the control logic in Python against a kinematic differential-drive plant model.
-
-\subsection{Oracle Design}
-
-The SIL oracle implements the two controller variants:
-\begin{itemize}
-\item \textbf{Variant A (original):} REQ-1 through REQ-6, with motion output computed from the previous scan's permission state, reproducing the latch--compute--commit discipline of the Layer~2 model.
-\item \textbf{Variant B (refined):} REQ-1--5, REQ-6', and REQ-7, with direct e-stop guard from input to motion output.
-\end{itemize}
-
-Both variants execute at a nominal scan period of 10~ms against a kinematic plant at nominal AGV speed 1.5~m/s, matching the assumptions of the Layer~2 model. The oracle integrates vehicle position over 40 scan cycles; at cycle 20, an e-stop activation is injected, and the oracle records how many cycles motion continues before inhibition.
-
-\subsection{Results and Interpretation}
-
-Figure~\ref{fig:sil_overrun} displays the permission and motion signals over 40 cycles for both variants.
-
-\begin{figure}[h]
+\begin{table}[tbp]
 \centering
-\includegraphics[width=1.0\columnwidth]{overrun_figure.png}
-\caption{SIL Oracle: One-Cycle Motion Overrun and REQ-7 Elimination. Top panel (Variant A, original): motion signal (orange) persists for one scan cycle after e-stop assertion (red dashed line), corresponding to an unintended travel distance of 15~mm at nominal speed. Bottom panel (Variant B, refined): REQ-7 direct guard eliminates the overrun entirely.}
-\label{fig:sil_overrun}
-\end{figure}
-
-\begin{table}[h]
-\centering
-\caption{SIL Oracle: Motion Overrun Quantification}
-\label{tab:sil_metrics}
-\small
-\begin{tabular}{P{0.3\columnwidth} P{0.15\columnwidth} P{0.15\columnwidth} P{0.15\columnwidth}}
+\caption{UPPAAL queries (UPPAAL~5.0.0). A: original design, B: corrected design. \texttt{TICK} = 10~ms is one scan, \texttt{T\_RESP} = 100~ms is the limit of FR-6; \texttt{x} and \texttt{xN} are the observer clocks of B and A.}
+\label{tab:uppaal}
+\scriptsize
+\begin{tabular}{>{\ttfamily\raggedright\arraybackslash}p{0.47\textwidth} >{\raggedright\arraybackslash}p{0.30\textwidth} l}
 \toprule
-\textbf{Variant} & \textbf{Overrun (scans)} & \textbf{Duration (ms)} & \textbf{Travel (mm)} \\
+\normalfont\textbf{Query} & \textbf{Meaning} & \textbf{Result} \\
 \midrule
-A: Original (REQ-1--6) & 1 & 10 & 15.0 \\
-B: Fixed (REQ-6' + REQ-7) & 0 & 0 & 0.0 \\
+A[] not deadlock & the model never gets stuck & holds \\
+E<> C.RUNNING, E<> N.RUNNING & both designs can drive & holds \\
+A[] (continueRunning imply eStopPermissionOk) & B: SAFETY-1 & holds \\
+A[] (continueRunningN imply eStopPermissionOkN) & A: SAFETY-1 & \textbf{fails} \\
+A[] (eStopPermissionOk imply (Auto \&\& Hand)), A[] (!eStopPermissionOk imply (!Auto \&\& !Hand)) & B: REQ-1, REQ-2 & holds \\
+A[] (AutoModeAvailable == HandModeAvailable) & B: modes switch together & holds \\
+A[] ((OF.Armed \&\& continueRunning) imply x <= TICK) & B: motion off within 10~ms & holds \\
+A[] ((ON.Armed \&\& continueRunningN) imply xN <= TICK) & A: motion off within 10~ms & \textbf{fails} \\
+A[] ((ON.Armed \&\& continueRunningN) imply xN <= 2*TICK) & A: motion off within 20~ms & holds \\
+A[] ((OF.Armed \&\& continueRunning) imply x <= T\_RESP) & B: within 100~ms & holds \\
+A[] ((ON.Armed \&\& continueRunningN) imply xN <= T\_RESP) & A: within 100~ms & holds \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-The SIL oracle confirms that the permissive window exposed by NuSMV at the model level manifests identically in executable-level semantics. The oracle operates at the same synchronous update semantics as the formal model (Assumption~\ref{ass:sync}), validating that the counterexample from Layer~2 is not an artifact of model abstraction but a genuine consequence of the encoding.
-
-This result bridges the gap between behavioral model checking (Layer~2) and hardware measurement (Layer~4): it demonstrates that if a faithful implementation of the original requirements is executed on hardware with the assumed scan period and speed, the 15~mm overrun distance will occur systematically on every e-stop activation.
-
-
-\section{Layer 4: Hardware-in-the-Loop Validation}
+% =====================================================================
+\section{Layer 4: Measurement on a PLC}
 \label{sec:hil}
 
-Layers~1--3 operate on models. The final layer validates that the phenomenon predicted by the behavioral model -- a systematic one-scan-cycle difference in emergency stop response latency between the original and the refined control logic -- is reproduced on physical controller hardware, and quantifies it.
+Layers~1--3 work with models. Layer~4 asks whether a real PLC behaves as they predict. The aim is to check the execution model, not to certify a product. We used a general-purpose PLC; a certified emergency stop would also need a safety-rated architecture according to ISO~13849-1~\cite{ISO13849}. What matters here is shared by both kinds of PLC: they execute in scans according to IEC~61131-3.
 
-\subsection{Scope and Purpose}
-The purpose of this experiment is to validate the \emph{execution semantics} assumed by the Layer-2 model, not to demonstrate standards compliance of a product. The test platform is a general-purpose (non-safety-rated) PLC; a certifiable emergency stop implementation would additionally require a safety-rated architecture per ISO~13849-1 (redundant channels, monitored contactors, diagnostic coverage), which is outside the scope of this article. What the platform shares with a safety PLC is precisely the property under study: cyclic scan execution per IEC~61131-3, in which inputs are latched, logic is evaluated, and outputs are written once per scan.
+\textbf{Setup.} A Siemens SIMATIC S7-1200 (CPU~1212C, 6ES7212-1AD31-0XB0, firmware V2.2) ran both variants side by side in the same cyclic interrupt with a period of 10~ms. The measured period was 10.0~ms with a standard deviation of 0.1~ms, and the program took 2--5~ms per scan. Both variants were written in SCL. \textbf{Variant~A} implements REQ-1--REQ-6 and REQ-8 and computes every output only from the values of the previous scan, as in Listing~\ref{list:originalNuSMVmodel}. \textbf{Variant~B} adds the direct link of REQ-7 and the start condition of REQ-6$'$ (Listing~\ref{list:revisedNuSMVmodel}). The rule ``compute every output from the previous scan'' matters. A program that first updates the permission and then, in the same scan, computes motion from the \emph{new} permission would not show the window. It would remove it by the order of its statements, which the requirements do not prescribe. Before the hardware test, both variants also ran in a Python simulation with a simple vehicle model at 1.5~m/s, which showed the same one-scan overrun (artifact).
 
-\subsection{Experimental Setup}
-The setup consists of a Siemens SIMATIC S7-1200 PLC (CPU 1212C (order 6ES7212-1AD31-0XB0, firmware V2.2)) executing both logic variants \emph{in parallel} within the same cyclic interrupt organization block with a cyclic scan period of 10~ms, which fixes the scan period as a controlled parameter matching the tick model of Section~\ref{sec:uppaal}. Latency is measured by in-controller instrumentation in units of scan cycles -- the native unit of the Layer-2 model: upon each emergency stop activation, a counter records the number of scans until the motion output of each variant falls. Because both variants observe the same stimulus in the same scan, the \emph{paired} difference per activation is invariant to cycle jitter and to the phase of the stimulus relative to the scan, eliminating the need for external timestamping instrumentation. The scan period itself is verified against the CPU real-time clock over the full run. Measured mean scan period: 10.0 ms; execution time (program logic only): 2--5 ms; measured jitter (std dev): ±0.1 ms, confirming cycle stability.
+\textbf{Procedure.} A test program on the PLC ran 200 trials. Each trial resets and starts the system, lets it run for a random number of scans, presses the stop internally, and counts for each variant the scans until motion is off. We count from the scan in which the stop is first read. Both variants see the stop in the same scan, so the difference between them does not depend on timing noise or on when the stop arrives within a scan. A stop arriving at a physical input would add the same delay of up to one scan to both.
 
-Two IEC~61131-3 function blocks were implemented in SCL:
-\begin{itemize}
-\item \textbf{Variant A (original specification):} a faithful synchronous realization of REQ-1--REQ-6, in which every output is computed exclusively from \emph{previous-cycle} state (latch--compute--commit discipline), reproducing the update semantics of the Layer-2 model; motion is mediated by the permission state exactly as in Listing~\ref{list:originalNuSMVmodel};
-\item \textbf{Variant B (refined specification):} identical except for the direct E-stop-to-motion guard of REQ-7 (Listing~\ref{list:revisedNuSMVmodel}).
-\end{itemize}
-The latch--compute--commit discipline in Variant A is essential: a straight-line rung ordering that computes permission before motion within the same scan would silently repair the hazard through intra-scan evaluation order -- itself an instructive observation, since evaluation order is a degree of freedom the requirements do not constrain (Section~\ref{sec:discussion}). Both programs, the test harness, and raw data are included in the artifact (Section~\ref{sec:artifact}).
+\textbf{Results.} In all 200 trials, Variant~A needed exactly one scan (10~ms) and Variant~B zero scans (Table~\ref{tab:hil_results}). The difference was one scan in every trial, as NuSMV and UPPAAL predicted.
 
-\subsection{Procedure}
-Two runs were performed. In the \emph{automated} run, an on-controller harness generated $N = 200$ activation trials: each trial resets and starts the system, dwells in the RUNNING state for a pseudo-random number of cycles, asserts the (internally injected) E-stop, and records the per-variant scan counts until motion inhibition. In the \emph{physical-input} run ($N \geq 50$), the E-stop stimulus was a normally-closed pushbutton wired to a digital input with the channel input filter reduced to 0.2~ms (the platform default of 6.4~ms would otherwise dominate the measurement), pressed manually at arbitrary times, providing edges asynchronous to the scan.
-
-\subsection{Results}
-In the automated run ($N=200$), Variant A (Naive) exhibited mean latency 1 scan (10 ms) with $\sigma=0.0$ scans; Variant B (Fixed) exhibited mean latency 0 scans (0 ms) with $\sigma=0.0$ scans. The paired difference was exactly 1 scan in every trial, demonstrating deterministic behavior and perfect alignment with NuSMV predictions.
-Results presented in table \ref{tab:hil_results}.
-\begin{table}[t]
+\begin{table}[tbp]
 \centering
-\caption{HIL Emergency Stop Response Latency}
+\caption{Extra scans until motion is off, counted from the scan that reads the stop ($N=200$).}
 \label{tab:hil_results}
-\small
-\begin{tabular}{P{0.4\columnwidth} P{0.2\columnwidth} P{0.2\columnwidth}}
+\footnotesize
+\begin{tabular}{lcc}
 \toprule
- & \textbf{Variant A (orig.)} & \textbf{Variant B (REQ-7)} \\
+ & \textbf{Variant A (original)} & \textbf{Variant B (REQ-7)} \\
 \midrule
-Activations $N$ & 200 & 200 \\
-Min latency (scans) & 2 & 1 \\
-Mean latency (scans) & 2.0 & 1.0 \\
-Max latency (scans) & 2 & 1 \\
-Std.\ dev.\ (scans) & 0.05 & 0.05 \\
-Mean latency (ms, at 10 ms/scan) & 20 & 10 \\
+Min / mean / max (scans) & 1 / 1.0 / 1 & 0 / 0.0 / 0 \\
+Standard deviation (scans) & 0.0 & 0.0 \\
+Mean delay at 10~ms per scan & 10~ms & 0~ms \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsection{Interpretation}
- The measured separation of the two latency distributions by one scan cycle confirms that the permissive window identified at Layer~2 is not a model-checking artifact but a property of scan-cycle execution that any faithful implementation of the original six requirements inherits. Both variants remain well within the 100~ms bound of FR-6 on the test platform; the value of the refinement lies in removing a systematic, specification-induced latency component from the response-time budget, and the value of the experiment lies in closing the loop between the formal model and physical execution.
+The measurement shows that a PLC program that follows the execution model of NuSMV reproduces the predicted difference. It does not show that every PLC program must, because the order of statements within a scan can change the result. Both variants stay far below 100~ms; the value of the correction is that it removes a delay the requirements themselves introduce.
 
-\section{Cross-Layer Alignment Analysis}
+% =====================================================================
+\section{Comparing the Layers}
 \label{sec:crosslayer}
 
-Each layer captures aspects of the normative intent that the others miss (Table~\ref{tab:crosslayer}). The critical observation is not that multiple tools are better than one -- that would be unsurprising -- but that the \emph{class of error} addressed at each layer is structurally invisible to the others, and that the boundaries are now empirically delineated. Satisfiability-based consistency analysis cannot detect the permissive window because it quantifies existentially over traces (Section~\ref{sec:fret_boundary}); realizability analysis can detect it, but only when the violated invariant has been anticipated and stated. Behavioral reachability analysis detects it without anticipation, producing a counterexample, but operates on abstract cycles and cannot check physical deadlines. Time-bounded analysis verifies the 100~ms deadline and realizes the fix by construction, but could not have discovered the window, because in the timed model the hazard was already eliminated by design. Hardware measurement, finally, validates that the model's execution semantics match the platform -- something no model-level analysis can establish.
+Table~\ref{tab:crosslayer} summarizes what each layer found. The point is not that four tools find more than one, but that each layer is blind to errors that another layer sees. Consistency checking cannot see the window, because it only asks whether some behavior exists. Realizability sees it only for an invariant, and then names the four requirements involved. Model checking returns a counterexample but counts steps, not time. Timing verification gives 20 instead of 10~ms, but checks a design, so it does not say which requirements cause the delay. Only the measurement shows that the hardware executes as the models assume.
 
-\begin{table*}[t]
+\begin{table}[tbp]
 \centering
-\caption{Cross-layer analysis: each layer detects error classes that the others miss.}
+\caption{What each layer detects and misses.}
 \label{tab:crosslayer}
-\small
-\begin{tabular}{P{0.14\textwidth} P{0.17\textwidth} P{0.24\textwidth} P{0.24\textwidth} P{0.09\textwidth}}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.12\textwidth}
+                >{\raggedright\arraybackslash}p{0.16\textwidth}
+                >{\raggedright\arraybackslash}p{0.27\textwidth}
+                >{\raggedright\arraybackslash}p{0.27\textwidth}
+                >{\raggedright\arraybackslash}p{0.08\textwidth}}
 \toprule
-\textbf{Layer} & \textbf{Correctness Criterion} & \textbf{Error Class Detected} & \textbf{Error Class Missed} & \textbf{Instantiation} \\
+\textbf{Layer} & \textbf{Question} & \textbf{Detects} & \textbf{Misses} & \textbf{Tool} \\
 \midrule
-Layer~1: Requirement-level & Consistency; realizability & Contradictions, vacuity; unrealizable sets (if invariant stated, Sec.~\ref{sec:fret_boundary}) & Compositional hazards against unstated invariants; timing violations & FRET \\
-\midrule
-Layer~2: Discrete behavioral & No unsafe reachable state & Compositional hazards (e.g., one-cycle permissive window), deadlocks; no anticipation of invariant class needed beyond stating it & Timing deadline violations; platform conformance & NuSMV \\
-\midrule
-Layer~3: Temporal / physical & All deadlines met & Timing bound violations & Encoding-level hazards (here: prevented by design, not discovered); platform conformance & UPPAAL \\
-\midrule
-Layer~4: Physical realization & Measured behavior matches model & Model--platform mismatches; unmodeled latency components & Unexercised behaviors (testing, not proof) & HIL on PLC \\
+1 Requirements & Do the requirements conflict? Can a controller meet them? & contradictions; unrealizable sets, with the conflicting requirements, if the safety rule is written as an invariant & the window if the safety rule is written for the next step or not at all; time & FRET \\
+2 Behavior & Can an unsafe state be reached? & violations of stated rules, with a counterexample (here the permissive successor) & time; differences between model and hardware & NuSMV \\
+3 Timing & Is the reaction fast enough? & response-time violations (here: 20 instead of 10~ms) & which requirements cause a violation; hardware & UPPAAL \\
+4 Hardware & Does the PLC behave as the models predict? & differences between model and hardware & behaviors that were not tested (testing, not proof) & PLC \\
 \bottomrule
 \end{tabular}
+\end{table}
 
-\medskip
-\noindent\textit{Key observation:} the one-cycle permissive window was invisible to satisfiability analysis at Layer~1, detectable by realizability analysis only once SAFETY-1 was stated, exposed with a counterexample at Layer~2, prevented by design at Layer~3, and measured on hardware at Layer~4.
-\end{table*}
-
-\section{Discussion}
+% =====================================================================
+\section{Discussion and Limitations}
 \label{sec:discussion}
 
-\subsection{Significance of Findings}
+\textbf{Consistent is not the same as correct.} The original requirements are consistent and realizable, and yet every faithful implementation violates the designer's intention, because ``at the next step'' says when something happens, not why. Similar silent choices are made when a sentence of the standard is turned into FRETish (Section~\ref{sec:keywords}). This is why we treat that step as part of the pipeline, and why the translator of~\cite{MIDI} sends such choices to a human.
 
-\paragraph{Representational adequacy versus logical consistency}
-Logically consistent requirements can be representationally inadequate when they leave causal dependencies implicit. The permissive window is an instance of cross-layer misalignment: the requirement set is consistent and (without SAFETY-1) realizable at Layer~1, yet every faithful synchronous implementation violates the designer's intended invariant at Layer~2. The gap arises because next-state encoding ($\X$) expresses temporal succession, not causal immediacy -- a distinction long understood in synchronous-language semantics \cite{Esterel} that resurfaces, in a practically consequential form, whenever controlled-natural-language requirements of the form ``shall at the next timepoint satisfy'' are composed under scan-cycle semantics.
+\textbf{A delay in the budget, not a violation.} One scan does not exceed the 100~ms of FR-6. In a real vehicle, however, the time from pressing the stop to standstill is shared by the input filter, the logic, the output, the contactor, and the brakes. A delay that every faithful implementation inherits and that no single requirement reveals is what a safety engineer should see when dividing this time. REQ-7 removes it without any change to the hardware.
 
-\paragraph{Where the detection boundary lies}
-The empirical study of Section~\ref{sec:fret_boundary} makes the division of labor precise. Requirements-level analysis answers questions about the requirement set (consistency, realizability) and can expose the window only when the endangered invariant is explicitly stated and the input/output partition declared. Behavioral model checking answers questions about the composed closed-loop model and exposes the window against a generic invariant, with a counterexample, at the cost of committing to an execution model. Neither subsumes the other; treating them as redundant alternatives misses what each uniquely provides.
+\textbf{Beyond the emergency stop.} Personnel detection on AGVs uses safety laser scanners. Their standards, including ISO~3691-4, prescribe behavior and safety distances depending on distance ranges, so this is a distance-based requirement. The scanner, however, evaluates the distance itself and reports the result to the controller as switching signals (OSSD outputs). The controller therefore does not model distances or field shapes. It selects protective and warning fields depending on speed or steering angle and reacts to their signals, which is a small state machine of the same kind as the one verified here. Larger functions should be split into parts with explicit interfaces rather than checked as one large model.
 
-\paragraph{Response-time budgets, not bound violations}
-We deliberately do not claim that the one-cycle window violates ISO~13850: FR-6 grants 100~ms, and a single scan cycle consumes only a fraction of it. The engineering significance is that the window is a \emph{systematic, specification-induced} component of response latency -- it shifts the whole latency distribution by one cycle on every activation, as confirmed by measurement in Section~\ref{sec:hil}. In a certified design, the 100~ms budget is consumed by input filtering, logic, output switching, contactor drop-out, and braking; a latency component that is invisible at the requirements level and inherited by every faithful implementation is exactly the kind of contribution a response-time budget must make explicit. The refinement REQ-7 removes it at zero hardware cost.
+\textbf{Limitations.} We claim no certification. The study covers one safety function in one domain, on a PLC that is not safety-rated. We chose the emergency stop because it is not specific to AGVs. ISO~3691-4 requires it on every driverless truck, and the Machinery Directive~\cite{MachDir}, like the Machinery Regulation that replaces it~\cite{MachReg}, requires machinery, with few exceptions, to have one or more emergency stop devices; where electrical hazards call for it, IEC~60204-1~\cite{IEC60204} also defines emergency switching off. Proposition~\ref{thm:gap} shows that the window depends on the form of the requirements, not on this particular function. Absolute delays will differ on other hardware, while the difference of one scan follows from scan-based execution. The FRETish requirements are our interpretation of the standard; the translator of~\cite{MIDI} makes this step reviewable but does not remove the interpretation. The timed model fixes the scan time and assumes a latching stop button, and its response times end when motion permission is withdrawn, not when the vehicle stands still. Tool versions: FRET~3.0 (kind2~v0.8.3), NuSMV~2.6.0, UPPAAL~5.0.0, TIA Portal~17.
 
-\paragraph{Systematic translation with traceability}
-The pipeline provides complete traceability from ISO clause to verified property and to measured hardware behavior (Table~\ref{tab:traceabilityMatrix}), addressing a practical need in safety certification. FRETish serves as an effective intermediate representation: readable by safety engineers, yet sufficiently structured for automatic translation to temporal logic.
-
-\subsection{Practical Implications}
-For AGV developers, the key lesson is that single-layer verification is insufficient for safety-critical functions: requirements formalization catches contradictions and -- given explicitly stated invariants -- unrealizable specifications early; behavioral verification reveals compositional hazards without requiring them to be anticipated; timing verification establishes deadline conformance; and hardware measurement validates the execution-model assumptions underlying all of the above. For safety certification, the pipeline yields traceable verification evidence, formal counterexample traces for hazard analysis, and measured latency data suitable for inclusion in a safety case.
-
-\subsection{Threats to Validity and Limitations}
-This article does not claim ISO certification of any implementation; the goal is to demonstrate the methodology and to delineate what each verification layer can detect.
-
-Regarding \emph{internal validity}, the models abstract real AGV hardware; the HIL platform is a general-purpose PLC, and absolute latency values will differ on safety-rated hardware with different scan and I/O characteristics (the one-cycle \emph{difference} between variants, however, is a property of scan-cycle execution as such). Tool versions: FRET 3.0 (kind2 v0.8.3), NuSMV 2.6.0, UPPAAL 4.1.26, TIA Portal 17 Update 6 (S7-1200 firmware V2.2); translation of the standards involves interpretation, mitigated by consulting the standards documentation and validating against typical AGV control architectures.
-
-Regarding \emph{external validity}, results are based on a single safety function (emergency stop) in a single domain (AGVs). Emergency stop is, however, representative of safety functions that combine logical, behavioral, and timing requirements, and the methodology is tool-agnostic: alternative instantiations (e.g., Spin at Layer~2, or timed logics such as MITL at the requirements level) are possible.
-
-Each tool also has specific limitations. FRET cannot express all temporal patterns (e.g., complex counting) and does not support real-time constraints in its LTL backend. NuSMV operates on abstract cycles and is subject to state explosion for large systems. UPPAAL requires more manual modeling effort, and our tick-quantized model of the scan cycle -- while faithful to the platform's execution discipline -- fixes the scan period as a parameter rather than deriving it from a hardware model.
-
+% =====================================================================
 \section{Conclusion}
 \label{sec:conclusion}
 
-This article presented a four-layer methodology for formalizing, verifying, and physically validating AGV emergency stop requirements derived from ISO~13850 and ISO~3691-4: requirements-level analysis with FRET, behavioral model checking with NuSMV, real-time verification with UPPAAL, and hardware-in-the-loop measurement on a physical PLC, with full traceability from ISO clause to verified property to measured behavior.
+We carried the emergency-stop requirements of an AGV from ISO~13850 and ISO~3691-4 through FRET, NuSMV, and UPPAAL to a physical PLC. The requirements, each correct on its own, allow motion for one step after permission is withdrawn. Consistency checking does not see this, realizability checking only for an invariant form of the safety rule, NuSMV gives a counterexample, UPPAAL measures 20 instead of 10~ms, and the PLC shows one extra scan in all 200 trials. A direct link from the stop button to the motion output, with a weaker start rule, removes the window in all layers.
 
-The central case-study finding is a one-cycle permissive window in which the AGV could continue running for one controller scan cycle after emergency stop activation, although every individual formalized requirement was satisfied. We characterized the window formally, with explicit assumptions under which it necessarily arises; we delineated empirically which requirements-level analyses can and cannot expose it; we eliminated it through a requirements refinement realized by construction in the timed model; and we reproduced and measured the predicted one-cycle latency difference on physical hardware.
+Logical consistency of requirements is necessary but not enough. Whether they capture what the standard and the designer mean, under the way a controller really executes, can only be judged across layers: in this study no single analysis could both find the problem and confirm the fix on hardware. Applying the pipeline to further AGV safety functions, such as switching of scanner fields, and to a safety-rated PLC (S7-1200F) mainly repeats the same steps (Section~\ref{sec:discussion}). The more open question is whether the same timing relations, such as ``at the next step'' and ``immediately'', can be analyzed in other representations of a control system. A digital twin runs the control logic together with a model of the vehicle, so the one-step window could be checked against the motion it causes, not only against the logic. Electrical schematics, for example the relay and contactor circuit of the stop chain, have their own switching order and delays; the question is whether the same timing relations can be identified and checked there. The automated translation step~\cite{MIDI} would then provide the requirements at the front of the pipeline.
 
-The broader principle is that logical consistency of a formal specification is necessary but not sufficient for safety. Representational adequacy -- the faithfulness with which a specification captures the causal, temporal, and behavioral dimensions of the normative intent under the concrete execution semantics -- is the deeper challenge, and it is a cross-layer property: no single analysis in our study could both discover and discharge the hazard, and only physical measurement could confirm that the models' execution semantics match the platform. Safety assurance demands the alignment of all layers.
+% =====================================================================
+\section*{CRediT authorship contribution statement}
+\textbf{Micha\l{} Skupny:} Conceptualization, Methodology, Software, Validation, Formal analysis, Investigation, Data curation, Writing -- original draft, Writing -- review \& editing, Visualization.
 
-Future work will extend the methodology to additional AGV safety functions (personnel detection, collision avoidance) and larger industrial case studies, validate the approach on safety-rated PLC architectures per ISO~13849-1, and explore integration with implementation-level artifacts such as PLC code generation and runtime monitoring.
+\section*{Declaration of competing interest}
+The author declares that he has no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
 
-\section*{Data Availability (Artifact)}
+\section*{Funding}
+This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.
+
+\section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
+During the preparation of this work the author used Claude (Anthropic) in order to improve the language and structure of the text and to help verify the models and the reported results. After using this tool, the author reviewed and edited the content as needed and takes full responsibility for the content of the published article.
+
+\section*{Data availability}
 \label{sec:artifact}
-All models (FRET project export, NuSMV models for the original and refined logic, UPPAAL model), verification logs, the IEC~61131-3 programs for both HIL variants, measurement scripts, and raw latency data are available at https://github.com/michal-skupny/agv-estop-verification, archived with a DOI at https://doi.org/10.5281/zenodo.10658024. A container image with pinned tool versions and a script reproducing all verification results is included.
+All models (FRET projects with the four requirement sets, NuSMV models of both designs, UPPAAL model with observers), the exhaustive realizability check, the verification logs, the IEC~61131-3 programs of both PLC variants, the test program, and the raw measurement data are available at \url{https://github.com/mskupny/agv-estop-verification}.
 
 \begin{thebibliography}{00}
 
- 
 \bibitem{ISO13850}
-\emph{ISO 13849-1:2023 -- Safety of machinery -- Emergency stop function -- Principles for design}, International Organization for Standardization, Geneva, Switzerland, 2015.
- 
+\emph{ISO 13850:2015 -- Safety of machinery -- Emergency stop function -- Principles for design}, International Organization for Standardization, Geneva, Switzerland, 2015.
+
 \bibitem{ISO3691-4}
 \emph{ISO 3691-4:2020 -- Industrial trucks -- Safety requirements and verification -- Part 4: Driverless industrial trucks and their systems}, International Organization for Standardization, Geneva, Switzerland, 2020.
- 
+
 \bibitem{IEC61508}
-\emph{Functional Safety of Electrical/Electronic/Programmable Electronic Safety-Related Systems}, IEC 62061:2021, International Electrotechnical Commission, Geneva, Switzerland, 2010.
- 
-\bibitem{Giannakopoulou2018FRET}
-D. Giannakopoulou, I. Perez, and C. Munoz, ``Formal requirements elicitation with FRET,'' NASA Ames Research Center, Moffett Field, CA, USA, Tech. Memo. NASA/TM--2018-220043, 2018.
- 
-\bibitem{Giannakopoulou2019FRET}
-D. Giannakopoulou and E. Ferrante, ``FRET: A tool for formal requirements elicitation and specification,'' in \emph{Proc. 34th IEEE/ACM Int. Conf. Automated Software Engineering (ASE)}, San Diego, CA, USA, 2019.
- 
+\emph{IEC 61508:2010 -- Functional safety of electrical/electronic/programmable electronic safety-related systems}, International Electrotechnical Commission, Geneva, Switzerland, 2010.
+
+\bibitem{ISO13849}
+\emph{ISO 13849-1:2023 -- Safety of machinery -- Safety-related parts of control systems -- Part 1: General principles for design}, International Organization for Standardization, Geneva, Switzerland, 2023.
+
+\bibitem{MachDir}
+\emph{Directive 2006/42/EC of the European Parliament and of the Council of 17 May 2006 on machinery}, Annex~I, 1.2.4.3, Off. J. Eur. Union, L~157, 2006.
+
+\bibitem{MachReg}
+\emph{Regulation (EU) 2023/1230 of the European Parliament and of the Council of 14 June 2023 on machinery}, Off. J. Eur. Union, L~165, 2023.
+
+\bibitem{IEC60204}
+\emph{IEC 60204-1:2016 -- Safety of machinery -- Electrical equipment of machines -- Part 1: General requirements}, International Electrotechnical Commission, Geneva, Switzerland, 2016.
+
+\bibitem{FRETtool}
+D. Giannakopoulou, T. Pressburger, A. Mavridou, J. Rhein, J. Schumann, and N. Shi, ``Formal requirements elicitation with FRET,'' in \emph{REFSQ-JP 2020}, CEUR Workshop Proceedings, vol. 2584, 2020.
+
+\bibitem{FRETgen}
+D. Giannakopoulou, T. Pressburger, A. Mavridou, and J. Schumann, ``Generation of formal requirements from structured natural language,'' in \emph{Proc. REFSQ 2020}, LNCS, vol. 12045, Springer, 2020.
+
+\bibitem{FRETsem}
+D. Giannakopoulou, T. Pressburger, A. Mavridou, and J. Schumann, ``Automated formalization of structured natural language requirements,'' \emph{Inf. Softw. Technol.}, vol. 137, art. 106590, 2021.
+
+\bibitem{Katis2022}
+A. Katis, A. Mavridou, D. Giannakopoulou, T. Pressburger, and J. Schumann, ``Capture, analyze, diagnose: Realizability checking of requirements in FRET,'' in \emph{Proc. CAV 2022}, LNCS, vol. 13372, Springer, 2022, pp. 490--504.
+
+\bibitem{Mavridou2026}
+A. Mavridou, A. Katis, M. A. Aoki, M. Farrell, \emph{et al.}, ``Requirements elicitation, formalization, and analysis with FRET: A tutorial,'' in \emph{Proc. FM 2026}, LNCS, vol. 16557, Springer, 2026, pp. 420--445.
+
+\bibitem{Perez2022}
+I. Perez, A. Mavridou, T. Pressburger, A. Goodloe, and D. Giannakopoulou, ``Automated translation of natural language requirements to runtime monitors,'' in \emph{Proc. TACAS 2022}, LNCS, Springer, 2022.
+
+\bibitem{Aurandt2026}
+A. Aurandt, C. Johannsen, A. Katis, A. Mavridou, K. Y. Rozier, and P. H. Jones, ``From natural language requirements to runtime monitors for resource-constrained systems: Integrating FRET and R2U2,'' in \emph{Proc. NASA Formal Methods (NFM 2026)}, LNCS, Springer, 2026, pp. 73--98.
+
+\bibitem{nl2spec}
+M. Cosler, C. Hahn, D. Mendoza, F. Schmitt, and C. Trippel, ``nl2spec: Interactively translating unstructured natural language to temporal logics with large language models,'' in \emph{Proc. CAV 2023}, LNCS, vol. 13965, Springer, 2023, pp. 383--396.
+
+\bibitem{ConformalNL2LTL}
+D. S. Sundarsingh, J. Wang, J. V. Deshmukh, and Y. Kantaros, ``ConformalNL2LTL: Translating natural language instructions into temporal logic formulas with conformal correctness guarantees,'' arXiv:2504.21022, 2025.
+
+\bibitem{SCPNL2TL}
+Y. Wang, L. Luo, Y. Fu, K. Xu, Y. Dong, and M. Cai, ``SCP-NL2TL: Selective conformal prediction with semantic verification for natural language to temporal logic specifications,'' arXiv:2608.05439, 2026.
+
+\bibitem{MIDI}
+M. Skupny, ``Constraint-gated translation of industrial safety requirements into FRETish with symbolic abstention,'' accepted at MIDI 2026, to appear, 2026.
+
 \bibitem{Cimatti2002NuSMV}
-A. Cimatti \emph{et al.}, ``NuSMV 2: An open-source tool for symbolic model checking,'' in \emph{Proc. 14th Int. Conf. Computer Aided Verification (CAV)}, LNCS, vol. 2404, Copenhagen, Denmark, 2002, pp. 359--364.
- 
+A. Cimatti \emph{et al.}, ``NuSMV 2: An open-source tool for symbolic model checking,'' in \emph{Proc. CAV 2002}, LNCS, vol. 2404, Springer, 2002, pp. 359--364.
+
 \bibitem{Behrmann2006UPPAAL}
 G. Behrmann, A. David, and K. G. Larsen, ``A tutorial on UPPAAL 4.0,'' Dept. Comput. Sci., Aalborg Univ., Aalborg, Denmark, 2006.
- 
-\bibitem{KressGazit2009}
-H. Kress-Gazit, G. E. Fainekos, and G. J. Pappas, ``Temporal-logic-based reactive mission and motion planning,'' \emph{IEEE Trans. Robot.}, vol. 25, no. 6, pp. 1370--1381, Dec. 2009.
- 
-\bibitem{Webster2021}
-M. Webster, A. Abate, and L. Laurenti, ``Formal methods for the certification of autonomous systems,'' \emph{IEEE Computer}, vol. 54, no. 5, pp. 18--28, May 2021.
- 
-\bibitem{Bjorner1996}
-S. Owre, S. Rajan, J. M. Rushby, N. Shankar, and M. K. Srivas, ``PVS: Combining specification, proof checking, and model checking,'' in \emph{Proc. 8th Int. Conf. Computer Aided Verification (CAV)}, LNCS, vol. 1102, New Brunswick, NJ, USA, 1996, pp. 411--414.
- 
-\bibitem{Rushby}
-J. Rushby, ``Formal methods and the certification of critical systems,'' Comput. Sci. Lab., SRI International, Menlo Park, CA, USA, Tech. Rep. CSL-93-7, 1993.
- 
-\bibitem{Darvas}
-D. Darvas, B. Fern\'{a}ndez Adiego, and E. Blanco, ``Formal verification of PLC programs using the B method,'' CERN, Geneva, Switzerland, Rep. CERN-ACC-NOTE-2013-0040, 2013.
- 
-\bibitem{Biallas}
-S. Biallas, J. Brauer, and S. Kowalewski, ``Counterexample-guided abstraction refinement for PLCs,'' Embedded Software Lab., RWTH Aachen Univ., Aachen, Germany, 2013.
- 
+
+\bibitem{Luckcuck2019}
+M. Luckcuck, M. Farrell, L. A. Dennis, C. Dixon, and M. Fisher, ``Formal specification and verification of autonomous robotic systems: A survey,'' \emph{ACM Comput. Surv.}, vol. 52, no. 5, art. 100, 2019.
+
 \bibitem{PLCverify}
-D. L\'{o}pez-Miguel, J.-C. Tournier, and B. Fern\'{a}ndez, ``PLCverif: Status of a formal verification tool for programmable logic controllers,'' in \emph{Proc. 18th Int. Conf. Accelerator and Large Experimental Physics Control Systems (ICALEPCS)}, 2022.
- 
+I. D. Lopez-Miguel, J.-C. Tournier, and B. Fern\'andez Adiego, ``PLCverif: Status of a formal verification tool for programmable logic controllers,'' in \emph{Proc. 18th Int. Conf. Accelerator and Large Experimental Physics Control Systems (ICALEPCS 2021)}, 2022.
+
+\bibitem{LopezMiguel2025}
+I. D. Lopez-Miguel, B. Fern\'andez Adiego, M. Salinas, and C. Betz, ``Formal verification of PLCs as a service: A CERN-GSI safety-critical case study,'' in \emph{Proc. NASA Formal Methods (NFM 2025)}, LNCS, Springer, 2025.
+
+\bibitem{Dantas2026}
+P. Dantas, L. Cordeiro, and W. Junior, ``ESBMC-PLC: Verifying IEC 61131-3 ladder diagrams with a validated translation to SMT-based model checking,'' arXiv:2606.15461, 2026.
+
+\bibitem{Fakih2024}
+M. Fakih, R. Dharmaji, Y. Moghaddas, G. Quiros, O. Ogundare, and M. A. Al Faruque, ``LLM4PLC: Harnessing large language models for verifiable programming of PLCs in industrial control systems,'' in \emph{Proc. ICSE-SEIP 2024}, ACM, 2024, pp. 192--203.
+
+\bibitem{Adam2023}
+Zs. \'Ad\'am, I. D. Lopez-Miguel, A. Mavridou, T. Pressburger, M. B\k{e}\'s, E. Blanco Vi\~nuela, A. Katis, J.-C. Tournier, K. V. Trinh, and B. Fern\'andez Adiego, ``From natural language requirements to the verification of programmable logic controllers: Integrating FRET into PLCverif,'' in \emph{Proc. NASA Formal Methods (NFM 2023)}, LNCS, vol. 13903, Springer, 2023, pp. 353--360.
+
+\bibitem{FerrariSpoletini2025}
+A. Ferrari and P. Spoletini, ``Formal requirements engineering and large language models: A two-way roadmap,'' \emph{Inf. Softw. Technol.}, vol. 181, art. 107697, 2025.
+
+\bibitem{terBeek2024}
+M. H. ter Beek \emph{et al.}, ``Formal methods in industry,'' \emph{Form. Asp. Comput.}, vol. 37, no. 1, art. 7, 2024.
+
+\bibitem{Azaiez2025}
+A. Azaiez, D. A. Anisi, M. Farrell, and M. Luckcuck, ``Revisiting formal methods for autonomous robots: A structured survey,'' arXiv:2509.20488, 2025.
+
+\bibitem{Yin2024}
+X. Yin, B. Gao, and X. Yu, ``Formal synthesis of controllers for safety-critical autonomous systems: Developments and challenges,'' \emph{Annu. Rev. Control}, art. 100940, 2024.
+
+\bibitem{Tumova2026}
+J. Tumova, J. Verhagen, and M. Vahs, ``Temporal logics and formal synthesis for robot planning and control,'' arXiv:2606.21438, 2026.
+
+\bibitem{Cardoso2020}
+R. C. Cardoso, M. Farrell, M. Luckcuck, A. Ferrando, and M. Fisher, ``Heterogeneous verification of an autonomous Curiosity rover,'' in \emph{Proc. NASA Formal Methods (NFM 2020)}, LNCS, vol. 12229, Springer, 2020, pp. 353--360.
+
+\bibitem{DantasPlus2026}
+P. Dantas, L. Cordeiro, and W. Junior, ``ESBMC-PLC+: A unified IEC 61131-3 formal verification framework as a PLCverif successor,'' arXiv:2606.23870, 2026.
+
+\bibitem{LeeBae2025}
+J. Lee and K. Bae, ``Formal analysis of networked PLC controllers interacting with physical environments,'' arXiv:2507.15596, 2025.
+
+\bibitem{Grobelna2025}
+I. Grobelna, K. Gajewski, and A. Karatkevich, ``A systematic review on the applications of Uppaal,'' \emph{Sensors}, vol. 25, no. 11, art. 3484, 2025.
+
 \bibitem{Esterel}
 G. Berry and G. Gonthier, ``The ESTEREL synchronous programming language: Design, semantics, implementation,'' \emph{Sci. Comput. Program.}, vol. 19, no. 2, pp. 87--152, 1992.
- 
+
 \bibitem{Halbwachs}
-N. Halbwachs, P. Caspi, P. Raymond, and D. Pilaud, ``The synchronous data flow programming language LUSTRE,'' \emph{Proc. IEEE}, vol. 79, no. 9, pp. 1305--1320, Sep. 1991.
- 
+N. Halbwachs, P. Caspi, P. Raymond, and D. Pilaud, ``The synchronous data flow programming language LUSTRE,'' \emph{Proc. IEEE}, vol. 79, no. 9, pp. 1305--1320, 1991.
 
 \end{thebibliography}
-
-\begin{IEEEbiography}[{\includegraphics[width=1in,height=1.25in,clip,keepaspectratio]{MSkupny.jpg}}]{Michał Skupny} received the B.S. and M.S. degrees in control engineering and robotics from Poznan University of Technology, Poland, in 2015 and 2016 respectively. He is currently a Teaching Assistant with Poznan University of Technology as well as an automation practitioner with over ten years of industrial experience in PLC-based control systems and industrial automation. His professional work focuses on the design, implementation, and commissioning of control systems for industrial processes, with particular emphasis on reliability and functional safety. His research interests include safety engineering methods, safety-related control systems, and the automatic verification and validation of safety functions in automated systems. He combines practical industrial expertise with research activities aimed at improving the robustness and safety of modern automation solutions. 
-\end{IEEEbiography}
-
-\EOD
 
 \end{document}
